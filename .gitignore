@@ -1,0 +1,28 @@
+# Dependencias
+node_modules/
+
+# Build (se genera con npm run build)
+frontend/dist/
+dist/
+*.tsbuildinfo
+
+# Cloudflare / Wrangler (estado local, base de datos local, temporales)
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Archivos del sistema / editor
+desktop.ini
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/

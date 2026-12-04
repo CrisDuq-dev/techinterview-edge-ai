@@ -1,0 +1,32 @@
+{
+  "name": "techinterview-edge-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TechInterview Edge AI - Deterministic Rubric-Based Technical Interview Simulator on Cloudflare Workers + D1 + Workers AI",
+  "scripts": {
+    "dev": "wrangler dev",
+    "build": "npm run build:frontend && npm run build:backend",
+    "build:frontend": "cd frontend && npm run build",
+    "build:backend": "echo 'Backend is TypeScript compiled by Wrangler'",
+    "deploy": "npm run build:frontend && wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply techinterview-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply techinterview-db --remote",
+    "db:create": "wrangler d1 create techinterview-db",
+    "typecheck": "tsc --noEmit -p backend/tsconfig.json && tsc --noEmit -p frontend/tsconfig.json"
+  },
+  "workspaces": [
+    "frontend"
+  ],
+  "devDependencies": {
+    "@cloudflare/workers-types": "4.20250525.0",
+    "typescript": "5.8.3",
+    "wrangler": "4.14.0"
+  },
+  "dependencies": {
+    "hono": "4.7.10",
+    "zod": "3.24.4"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

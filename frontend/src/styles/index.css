@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+@theme {
+  --color-surface-0: #09090b;
+  --color-surface-1: #18181b;
+  --color-surface-2: #27272a;
+  --color-surface-3: #3f3f46;
+  --color-accent: #22d3ee;
+  --color-accent-dim: #0891b2;
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-surface-0);
+  color: #f4f4f5;
+}
+
+/* Scrollbars: delgadas y semitransparentes en todo el sistema */
+/* Firefox (Chrome/Safari usan las reglas ::-webkit-scrollbar de abajo, que dan 6px exactos) */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(161, 161, 170, 0.28) transparent;
+  }
+}
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+/* Separa la barra de las esquinas redondeadas de las tarjetas */
+*::-webkit-scrollbar-track:vertical {
+  margin-block: 10px;
+}
+*::-webkit-scrollbar-track:horizontal {
+  margin-inline: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(161, 161, 170, 0.28);
+  border-radius: 999px;
+  transition: background 0.2s;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(161, 161, 170, 0.5);
+}
+
+/* Markdown code blocks */
+.prose pre {
+  background: #0c0c0e !important;
+  border: 1px solid #27272a;
+  border-radius: 8px;
+  padding: 1rem;
+  overflow-x: auto;
+  font-size: 0.875rem;
+}
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+.prose :not(pre) > code {
+  background: #27272a;
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+}
+
+/* ── Entrada del sistema tras la pantalla de bienvenida ── */
+@keyframes tie-blur-in {
+  from { opacity: 0; filter: blur(14px); transform: translateY(14px) scale(0.985); }
+  to   { opacity: 1; filter: blur(0);    transform: none; }
+}
+.tie-reveal {
+  animation: tie-blur-in 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tie-reveal-header { animation-delay: 250ms; }
+.tie-reveal-main   { animation-delay: 550ms; }
+/* Dentro del contenido, los bloques entran uno tras otro */
+.tie-reveal-main section > *,
+.tie-reveal-main aside > *,
+.tie-reveal-main main > div > * {
+  animation: tie-blur-in 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tie-reveal-main section > :nth-child(1), .tie-reveal-main aside > :nth-child(1) { animation-delay: 700ms; }
+.tie-reveal-main section > :nth-child(2), .tie-reveal-main aside > :nth-child(2) { animation-delay: 900ms; }
+.tie-reveal-main section > :nth-child(3), .tie-reveal-main aside > :nth-child(3) { animation-delay: 1100ms; }
+.tie-reveal-main section > :nth-child(n+4), .tie-reveal-main aside > :nth-child(n+4) { animation-delay: 1300ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tie-reveal, .tie-reveal-main section > *, .tie-reveal-main aside > *, .tie-reveal-main main > div > * {
+    animation: none;
+  }
+}
+
+/* ── Modal de cuenta (Entrar / Crear cuenta) ── */
+@keyframes tie-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tie-modal {
+  from { opacity: 0; filter: blur(10px); transform: translateY(16px) scale(0.97); }
+  to   { opacity: 1; filter: blur(0);    transform: none; }
+}
+@keyframes tie-view {
+  from { opacity: 0; filter: blur(6px); transform: translateY(8px); }
+  to   { opacity: 1; filter: blur(0);   transform: none; }
+}
+.tie-fade-in  { animation: tie-fade 250ms ease-out both; }
+.tie-modal-in { animation: tie-modal 450ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.tie-view-in  { animation: tie-view 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .tie-fade-in, .tie-modal-in, .tie-view-in { animation: none; }
+}
