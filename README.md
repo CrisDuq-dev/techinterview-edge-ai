@@ -2,7 +2,8 @@
 
 Simulador de entrevistas técnicas con evaluación por rúbrica, construido 100 % sobre la plataforma **Cloudflare** (Workers + D1 + Workers AI). Un candidato responde preguntas generadas por IA, recibe una calificación objetiva y retroalimentación detallada; un entrevistador puede crear su cuenta, compartir un enlace de prueba y revisar a todos sus participantes desde un centro de control.
 
-> Proyecto desarrollado por **Cristian Camilo Duque Franco** (Full Stack Junior) https://techinterview-edge-ai.dsll.workers.dev/
+> Proyecto desarrollado por **Cristian Camilo Duque Franco** (Full Stack Junior).
+https://techinterview-edge-ai.dsll.workers.dev/
 
 <p align="center">
   <img src="docs/captura-inicio.png" alt="Pantalla de inicio de TechInterview Edge AI" width="600">
