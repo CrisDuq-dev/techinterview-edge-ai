@@ -4,6 +4,10 @@ Simulador de entrevistas técnicas con evaluación por rúbrica, construido 100 
 
 > Proyecto desarrollado por **Cristian Camilo Duque Franco** (Full Stack Junior).
 
+<p align="center">
+  <img src="docs/captura-inicio.png" alt="Pantalla de inicio de TechInterview Edge AI" width="600">
+</p>
+
 ---
 
 ## Características
