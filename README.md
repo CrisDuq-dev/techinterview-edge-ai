@@ -81,7 +81,7 @@ techinterview-edge-ai/
 
 ```bash
 # 1. Clonar el repositorio
-git clone https://github.com/TU_USUARIO/techinterview-edge-ai.git
+git clone https://github.com/CrisDuq-dev/techinterview-edge-ai.git
 cd techinterview-edge-ai
 
 # 2. Instalar dependencias (instala también las del frontend por los workspaces)
@@ -208,4 +208,4 @@ Desarrollador Full Stack Junior · Aprendiz ADSO – SENA
 
 ## Licencia
 
-Proyecto con fines educativos y de portafolio. Agrega aquí la licencia que prefieras (por ejemplo MIT).
+Distribuido bajo la licencia **MIT**. Consulta el archivo [LICENSE](LICENSE) para más información.
