@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Building2, ChevronDown, LayoutDashboard, LogOut, Play, ShieldCheck } from "lucide-react";
+import { Building2, ChevronDown, LayoutDashboard, LogOut, Play, ShieldCheck, Sparkles } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { useI18n } from "../i18n/I18nContext";
 import { Avatar } from "./Avatar";
+import { setAnimationsEnabled, useAnimationsEnabled } from "../lib/motion";
 
 interface Props {
   onOpenControl: () => void;
@@ -16,6 +17,7 @@ export function UserMenu({ onOpenControl, onNewInterview, onSecurity, onSignOut 
   const { user } = useAuth();
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
+  const animationsOn = useAnimationsEnabled();
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -69,7 +71,7 @@ export function UserMenu({ onOpenControl, onNewInterview, onSecurity, onSignOut 
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-50 mt-2 w-64 rounded-xl border border-zinc-700 bg-zinc-900 p-1.5 shadow-2xl shadow-black/60"
+          className="tie-pop-in absolute right-0 top-full z-50 mt-2 w-64 rounded-xl border border-zinc-700 bg-zinc-900 p-1.5 shadow-2xl shadow-black/60"
         >
           <div className="mb-1 border-b border-zinc-800 px-3 pb-2.5 pt-1.5">
             <p className="truncate text-sm font-medium text-zinc-100">{user.display_name}</p>
@@ -96,6 +98,15 @@ export function UserMenu({ onOpenControl, onNewInterview, onSecurity, onSignOut 
           <button role="menuitem" type="button" onClick={pick(onSecurity)} className={item}>
             <ShieldCheck size={15} className="text-cyan-400" />
             {t("menuSecurity")}
+          </button>
+          <button
+            role="menuitem"
+            type="button"
+            onClick={pick(() => setAnimationsEnabled(!animationsOn))}
+            className={item}
+          >
+            <Sparkles size={15} className={animationsOn ? "text-cyan-400" : "text-zinc-500"} />
+            {animationsOn ? t("menuAnimationsOff") : t("menuAnimationsOn")}
           </button>
           <button
             role="menuitem"

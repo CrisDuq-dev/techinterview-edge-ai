@@ -272,7 +272,10 @@ export function InterviewRoom({
         <TranslationNotice status={status} onRetry={retry} />
 
         {/* Question card */}
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5 space-y-3">
+        <div
+          key={currentTurn.turn_number}
+          className="tie-route-in bg-zinc-900 border border-zinc-800 rounded-xl p-5 space-y-3"
+        >
           <div className="flex items-center gap-2">
             <span className="text-xs font-mono px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700">
               {t("questionShort", { n: currentTurn.turn_number })}
@@ -288,7 +291,7 @@ export function InterviewRoom({
 
         {/* Answering phase */}
         {phase === "answering" && (
-          <div className="space-y-3">
+          <div key={`ans-${currentTurn.turn_number}`} className="tie-route-in space-y-3">
             <textarea
               ref={textareaRef}
               value={answer}
@@ -343,7 +346,7 @@ export function InterviewRoom({
 
         {/* Feedback */}
         {phase === "feedback" && evaluated && (
-          <div className="space-y-5">
+          <div className="tie-route-in space-y-5">
             <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5 space-y-4">
               <h3 className="text-sm font-semibold text-zinc-300">
                 {t("feedback")}
@@ -431,11 +434,11 @@ export function InterviewRoom({
       </main>
       {/* Anti-cheat: primera infracción */}
       {cheatWarning && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+        <div className="tie-fade-in fixed inset-0 z-[70] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
           <div
             role="alertdialog"
             aria-modal="true"
-            className="w-full max-w-sm space-y-4 rounded-2xl border border-amber-500/30 bg-zinc-900 p-6 shadow-2xl"
+            className="tie-modal-in w-full max-w-sm space-y-4 rounded-2xl border border-amber-500/30 bg-zinc-900 p-6 shadow-2xl"
           >
             <div className="flex items-start gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-amber-400">
@@ -464,11 +467,11 @@ export function InterviewRoom({
 
       {/* Anti-cheat: bloqueo definitivo */}
       {cheatBlocked && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+        <div className="tie-fade-in fixed inset-0 z-[70] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
           <div
             role="alertdialog"
             aria-modal="true"
-            className="w-full max-w-sm space-y-4 rounded-2xl border border-rose-500/30 bg-zinc-900 p-6 shadow-2xl"
+            className="tie-modal-in w-full max-w-sm space-y-4 rounded-2xl border border-rose-500/30 bg-zinc-900 p-6 shadow-2xl"
           >
             <div className="flex items-start gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-500/15 text-rose-400">

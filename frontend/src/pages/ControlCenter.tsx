@@ -290,59 +290,28 @@ export function ControlCenter({ onSecurity, onSignOut }: Props) {
       wb.creator = "TechInterview Edge AI";
       wb.created = new Date();
 
-      // ── Paleta oscura ────────────────────────────────────────────────
-      const BG = "FF09090B"; // fondo general
-      const ROW_A = "FF18181B"; // fila par
-      const ROW_B = "FF111113"; // fila impar
-      const LINE = "FF27272A"; // bordes finos
-      const CYAN = "FF06B6D4";
-      const TEXT = "FFE4E4E7";
-      const MUTED = "FFA1A1AA";
-      const solid = (argb: string) =>
-        ({ type: "pattern", pattern: "solid", fgColor: { argb } }) as const;
-      const FIRST = 2; // columna B (la A es un margen)
-      const LAST = 9; // columna I
-      const COLS = LAST - FIRST + 1;
-
       const ws = wb.addWorksheet("Participantes", {
-        properties: { defaultRowHeight: 22, tabColor: { argb: CYAN } },
-        views: [{ state: "frozen", ySplit: 5, showGridLines: false }],
-        pageSetup: {
-          orientation: "landscape",
-          fitToPage: true,
-          fitToWidth: 1,
-          fitToHeight: 0,
-        },
+        properties: { defaultRowHeight: 18 },
+        views: [{ state: "frozen", ySplit: 5 }],
       });
 
-      // Fondo oscuro en todas las columnas (también las vacías y todas las filas)
-      for (let c = 1; c <= 30; c++) {
-        ws.getColumn(c).style = { fill: solid(BG), font: { name: "Calibri", color: { argb: TEXT } } };
-      }
-      const widths = [3, 24, 30, 13, 13, 14, 16, 21, 72];
-      widths.forEach((w, i) => (ws.getColumn(i + 1).width = w));
-
-      // ── Encabezado (título centrado) ─────────────────────────────────
-      ws.mergeCells(1, FIRST, 1, LAST);
-      const title = ws.getCell(1, FIRST);
+      // Branding header
+      ws.mergeCells("A1:H1");
+      const title = ws.getCell("A1");
       title.value = "⚡ TechInterview Edge AI — Reporte de participantes";
-      title.font = { name: "Calibri", size: 20, bold: true, color: { argb: CYAN } };
-      title.alignment = { vertical: "middle", horizontal: "center" };
-      ws.getRow(1).height = 42;
+      title.font = { name: "Calibri", size: 16, bold: true, color: { argb: "FF06B6D4" } };
+      title.alignment = { vertical: "middle", horizontal: "left" };
+      ws.getRow(1).height = 28;
 
-      ws.mergeCells(2, FIRST, 2, LAST);
-      const sub = ws.getCell(2, FIRST);
+      ws.mergeCells("A2:H2");
+      const sub = ws.getCell("A2");
       sub.value = `${user?.display_name ?? ""} · ${user?.company ?? ""} · ${new Date().toLocaleString(lang === "es" ? "es-CO" : "en-US")}`;
-      sub.font = { name: "Calibri", size: 10, color: { argb: MUTED } };
-      sub.alignment = { vertical: "middle", horizontal: "center" };
-      ws.getRow(2).height = 20;
+      sub.font = { name: "Calibri", size: 10, color: { argb: "FF71717A" } };
 
-      // Línea de acento cian
-      for (let c = FIRST; c <= LAST; c++) ws.getCell(3, c).fill = solid(CYAN);
-      ws.getRow(3).height = 3;
-      ws.getRow(4).height = 12;
+      ws.mergeCells("A3:H3");
+      ws.getCell("A3").value = "";
 
-      // ── Encabezados de columnas ──────────────────────────────────────
+      // Column headers
       const headers = [
         t("controlCsvName"),
         t("controlCsvTrack"),
@@ -355,35 +324,28 @@ export function ControlCenter({ onSecurity, onSignOut }: Props) {
       ];
       const headerRow = ws.getRow(5);
       headers.forEach((h, i) => {
-        const cell = headerRow.getCell(FIRST + i);
+        const cell = headerRow.getCell(i + 1);
         cell.value = h;
         cell.font = { name: "Calibri", bold: true, color: { argb: "FFFFFFFF" }, size: 11 };
-        cell.fill = solid("FF0E7490");
+        cell.fill = {
+          type: "pattern",
+          pattern: "solid",
+          fgColor: { argb: "FF0891B2" },
+        };
         cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
         cell.border = {
-          top: { style: "thin", color: { argb: CYAN } },
-          left: { style: "thin", color: { argb: CYAN } },
-          bottom: { style: "thin", color: { argb: CYAN } },
-          right: { style: "thin", color: { argb: CYAN } },
+          top: { style: "thin", color: { argb: "FF0E7490" } },
+          left: { style: "thin", color: { argb: "FF0E7490" } },
+          bottom: { style: "thin", color: { argb: "FF0E7490" } },
+          right: { style: "thin", color: { argb: "FF0E7490" } },
         };
       });
-      headerRow.height = 28;
+      headerRow.height = 22;
 
-      // ── Filas de datos (todo centrado) ───────────────────────────────
-      const OPINION_COL = COLS - 1; // índice de la columna de opinión (0-based)
-      const statusColors: Record<ParticipantStatus, string> = {
-        passed: "FF34D399",
-        mid: "FFFBBF24",
-        failed: "FFFB7185",
-        in_progress: "FF38BDF8",
-        blocked: "FFA1A1AA",
-        abandoned: "FFFBBF24",
-      };
-
+      // Data rows
       participants.forEach((s, idx) => {
         const row = ws.getRow(6 + idx);
-        const opinion = tr(s.executive_summary, s.summary_lang).replace(/\s*\n\s*/g, " ").trim();
-        const values: (string | number)[] = [
+        const values = [
           s.candidate_name,
           trackLabel(s.role_track),
           difficultyLabel(s.difficulty),
@@ -391,78 +353,62 @@ export function ControlCenter({ onSecurity, onSignOut }: Props) {
           s.overall_score !== null ? Number(s.overall_score.toFixed(1)) : "—",
           statusLabel(s),
           formatDate(s.created_at),
-          opinion,
+          tr(s.executive_summary, s.summary_lang),
         ];
-        const bg = solid(idx % 2 === 0 ? ROW_A : ROW_B);
-
         values.forEach((v, i) => {
-          const cell = row.getCell(FIRST + i);
-          cell.value = v;
-          const isOpinion = i === OPINION_COL;
-          cell.font = {
-            name: "Calibri",
-            size: isOpinion ? 8 : 10,
-            color: { argb: isOpinion ? MUTED : TEXT },
-          };
-          // La opinión va en una sola línea (filas delgadas); el texto completo se ve al
-          // seleccionar la celda (mensaje emergente y barra de fórmulas).
-          // Opinión larga: alineada a la izquierda para que se lea desde el inicio (centrada
-          // se cortaría por ambos lados). Opinión corta: centrada como el resto.
-          const longOpinion = isOpinion && opinion.length > 105;
+          const cell = row.getCell(i + 1);
+          cell.value = v as string | number;
+          cell.font = { name: "Calibri", size: 10, color: { argb: "FF18181B" } };
           cell.alignment = {
-            vertical: "middle",
-            horizontal: longOpinion ? "left" : "center",
-            indent: longOpinion ? 1 : 0,
-            wrapText: !isOpinion,
+            vertical: "top",
+            horizontal: i === 4 || i === 3 ? "center" : "left",
+            wrapText: i === 7,
           };
-          cell.fill = bg;
           cell.border = {
-            top: { style: "thin", color: { argb: LINE } },
-            left: { style: "thin", color: { argb: LINE } },
-            bottom: { style: "thin", color: { argb: LINE } },
-            right: { style: "thin", color: { argb: LINE } },
+            top: { style: "thin", color: { argb: "FFE4E4E7" } },
+            left: { style: "thin", color: { argb: "FFE4E4E7" } },
+            bottom: { style: "thin", color: { argb: "FFE4E4E7" } },
+            right: { style: "thin", color: { argb: "FFE4E4E7" } },
           };
-
-          if (i === 0) cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
-
-          // Calificación con color
-          if (i === 4 && typeof v === "number") {
-            const color = v >= 7 ? "FF34D399" : v >= 5 ? "FFFBBF24" : "FFFB7185";
-            cell.font = { name: "Calibri", size: 11, bold: true, color: { argb: color } };
-          }
-          // Estado con color
-          if (i === 5) {
-            cell.font = {
-              name: "Calibri",
-              size: 10,
-              bold: true,
-              color: { argb: statusColors[resolveStatus(s)] },
+          // zebra
+          if (idx % 2 === 1) {
+            cell.fill = {
+              type: "pattern",
+              pattern: "solid",
+              fgColor: { argb: "FFF4F4F5" },
             };
           }
+          // score color
+          if (i === 4 && typeof v === "number") {
+            if (v >= 7) cell.font = { ...cell.font, color: { argb: "FF059669" }, bold: true };
+            else if (v >= 5) cell.font = { ...cell.font, color: { argb: "FFD97706" }, bold: true };
+            else cell.font = { ...cell.font, color: { argb: "FFE11D48" }, bold: true };
+          }
+          // status color
+          if (i === 5) {
+            const st = resolveStatus(s);
+            const colors: Record<ParticipantStatus, string> = {
+              passed: "FF059669",
+              mid: "FFD97706",
+              failed: "FFE11D48",
+              in_progress: "FF0284C7",
+              blocked: "FF71717A",
+              abandoned: "FFD97706",
+            };
+            cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: colors[st] } };
+          }
         });
-
-        row.height = 24;
-
-        // Celda "tope" a la derecha: evita que el texto largo se desborde fuera de la tabla.
-        const stopper = row.getCell(LAST + 1);
-        stopper.value = " ";
-        stopper.fill = solid(BG);
-
-        // Al seleccionar la celda de la opinión, Excel muestra el texto en un cuadro emergente
-        // (límite de Excel: 255 caracteres; el texto completo siempre está en la barra de fórmulas).
-        if (opinion) {
-          const opCell = row.getCell(FIRST + OPINION_COL);
-          const prompt = opinion.length > 250 ? opinion.slice(0, 249).trimEnd() + "…" : opinion;
-          opCell.dataValidation = {
-            type: "custom",
-            allowBlank: true,
-            formulae: ["TRUE"],
-            showInputMessage: true,
-            promptTitle: String(t("controlAiOpinion")).slice(0, 32),
-            prompt,
-          };
-        }
+        if (s.executive_summary) row.height = 60;
       });
+
+      ws.getColumn(1).width = 22;
+      ws.getColumn(2).width = 28;
+      ws.getColumn(3).width = 12;
+      ws.getColumn(4).width = 12;
+      ws.getColumn(5).width = 12;
+      ws.getColumn(6).width = 14;
+      ws.getColumn(7).width = 18;
+      ws.getColumn(8).width = 55;
 
       const buffer = await wb.xlsx.writeBuffer();
       const blob = new Blob([buffer], {
@@ -862,7 +808,7 @@ export function ControlCenter({ onSecurity, onSignOut }: Props) {
                           <MoreVertical size={16} />
                         </button>
                         {openMenuId === session.id && (
-                          <div className="absolute right-0 z-20 mt-1 w-48 rounded-lg border border-zinc-700 bg-zinc-900 py-1 shadow-xl">
+                          <div className="tie-pop-in absolute right-0 z-20 mt-1 w-48 rounded-lg border border-zinc-700 bg-zinc-900 py-1 shadow-xl">
                             {session.executive_summary && (
                               <button
                                 type="button"
@@ -905,8 +851,8 @@ export function ControlCenter({ onSecurity, onSignOut }: Props) {
       />
 
       {summarySession && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-4 pt-16 backdrop-blur-sm sm:items-center sm:pt-4">
-          <div className="my-4 w-full max-w-lg overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-900 shadow-2xl shadow-black/50">
+        <div className="tie-fade-in fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-4 pt-16 backdrop-blur-sm sm:items-center sm:pt-4">
+          <div className="tie-modal-in my-4 w-full max-w-lg overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-900 shadow-2xl shadow-black/50">
             {/* Header con branding */}
             <div className="border-b border-zinc-800 bg-gradient-to-r from-cyan-500/10 via-zinc-900 to-zinc-900 px-5 py-4">
               <div className="flex items-start justify-between gap-3">

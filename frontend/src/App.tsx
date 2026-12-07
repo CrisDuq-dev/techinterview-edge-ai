@@ -19,6 +19,7 @@ import { ConfirmDialog } from "./components/ConfirmDialog";
 import { UserMenu } from "./components/UserMenu";
 import { useI18n } from "./i18n/I18nContext";
 import { LandingGate } from "./components/LandingGate";
+import { areAnimationsEnabled, useAnimationsEnabled } from "./lib/motion";
 import { TransitionOverlay, type TransitionKind } from "./components/TransitionOverlay";
 
 type View =
@@ -108,7 +109,9 @@ function AppContent() {
   const [pendingExitConfirm, setPendingExitConfirm] = useState(false);
   const [exiting, setExiting] = useState(false);
   // Bienvenida: aparece siempre que alguien entra al sistema (cada carga de la página)
-  const [showLanding, setShowLanding] = useState(true);
+  // (si la persona quitó las animaciones, no se muestra: entra directo)
+  const animationsOn = useAnimationsEnabled();
+  const [showLanding, setShowLanding] = useState(() => areAnimationsEnabled());
   // true mientras el sistema aparece con difuminado tras pulsar "Ingresar"
   const [revealing, setRevealing] = useState(false);
   const [transition, setTransition] = useState<{
@@ -320,7 +323,7 @@ function AppContent() {
     setInviteConfig(null);
     setView({ name: "setup" });
     // Bienvenida ("Practica tu teoría. Ponla a prueba."); al pulsar Ingresar llega al panel principal
-    setShowLanding(true);
+    if (areAnimationsEnabled()) setShowLanding(true);
   }, []);
 
   const viewResults = useCallback((sessionId: string) => {
@@ -404,7 +407,7 @@ function AppContent() {
       setInviteConfig(null);
       setView({ name: "setup" });
       pendingAuthUser.current = null;
-      setShowLanding(true); // la bienvenida cubre la pantalla; "Ingresar" lleva a las pruebas
+      if (areAnimationsEnabled()) setShowLanding(true); // la bienvenida cubre la pantalla; "Ingresar" lleva a las pruebas
       setTransition(null);
       return;
     }
@@ -423,6 +426,18 @@ function AppContent() {
     setTransition((prev) => (prev ? { ...prev, leaving: true } : prev));
     window.setTimeout(() => setTransition(null), 950);
   }, [transition, auth, startReveal]);
+
+  // Sin animaciones: las pantallas de carga se saltan y el cambio ocurre al instante
+  const finishingRef = useRef(false);
+  useEffect(() => {
+    if (!transition) {
+      finishingRef.current = false;
+      return;
+    }
+    if (animationsOn || transition.leaving || finishingRef.current) return;
+    finishingRef.current = true;
+    void finishTransition();
+  }, [transition, animationsOn, finishTransition]);
 
   const signOut = useCallback(() => {
     if (transition) return;
@@ -456,7 +471,7 @@ function AppContent() {
           onDone={() => setShowLanding(false)}
         />
       )}
-      {transition && (
+      {transition && animationsOn && (
         <TransitionOverlay
           kind={transition.kind}
           message={transition.message}
@@ -531,6 +546,8 @@ function AppContent() {
 
       {/* Contenido de cada pantalla */}
       <main className={revealing ? "tie-reveal tie-reveal-main" : undefined}>
+        {/* Al cambiar de pantalla (Centro de control ⇄ Nueva entrevista ⇄ Resultados…) entra con difuminado */}
+        <div key={shown.name} className="tie-route-in">
         {(restoring || inviteLoading) && (
           <div className="flex items-center justify-center gap-3 py-24 text-zinc-400">
             <Loader2 size={20} className="animate-spin text-cyan-400" />
@@ -590,6 +607,7 @@ function AppContent() {
         {!restoring && !inviteLoading && shown.name === "control" && (
           <ControlCenter onSecurity={() => setSecurityOpen(true)} onSignOut={signOut} />
         )}
+        </div>
       </main>
 
 

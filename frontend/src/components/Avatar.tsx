@@ -1,3 +1,4 @@
+/** Círculo con las iniciales de la persona ("Laura Gómez" → "LG"). */
 export function initialsOf(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "?";

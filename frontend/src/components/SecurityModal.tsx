@@ -106,7 +106,7 @@ export function SecurityModal({ open, onClose }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-black/70 px-4 pb-10 pt-16 backdrop-blur-sm sm:items-center sm:pt-6"
+      className="tie-fade-in fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-black/70 px-4 pb-10 pt-16 backdrop-blur-sm sm:items-center sm:pt-6"
       onClick={() => {
         if (!locked) onClose();
       }}
@@ -117,7 +117,7 @@ export function SecurityModal({ open, onClose }: Props) {
         aria-modal="true"
         aria-labelledby="security-title"
         onClick={(e) => e.stopPropagation()}
-        className="my-2 w-full max-w-3xl rounded-2xl border border-zinc-800 bg-zinc-900 p-5 shadow-2xl sm:my-4 sm:p-6"
+        className="tie-modal-in my-2 w-full max-w-3xl rounded-2xl border border-zinc-800 bg-zinc-900 p-5 shadow-2xl sm:my-4 sm:p-6"
       >
         {/* Título */}
         <div className="mb-5 flex items-center justify-between gap-3">
