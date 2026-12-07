@@ -118,8 +118,10 @@ body {
   to   { opacity: 1; filter: blur(0);   transform: none; }
 }
 .tie-fade-in  { animation: tie-fade 250ms ease-out both; }
+/* Solo se aplica antes de empezar: al terminar no deja opacidad fija (permite el fade de salida) */
+.tie-fade-soft { animation: tie-fade 450ms ease-out backwards; }
 .tie-modal-in { animation: tie-modal 450ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 .tie-view-in  { animation: tie-view 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 @media (prefers-reduced-motion: reduce) {
-  .tie-fade-in, .tie-modal-in, .tie-view-in { animation: none; }
+  .tie-fade-in, .tie-fade-soft, .tie-modal-in, .tie-view-in { animation: none; }
 }

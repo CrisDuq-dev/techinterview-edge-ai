@@ -8,8 +8,6 @@ import {
 } from "./lib/activeSession";
 import type { AuthUser, InterviewSession, InterviewTurn, InviteConfig } from "./types/api";
 import { AuthProvider, useAuth } from "./auth/AuthContext";
-import { IdleWarningDialog } from "./components/IdleWarningDialog";
-import { GRACE_MS, useIdleTimeout } from "./hooks/useIdleTimeout";
 import { SetupScreen } from "./pages/SetupScreen";
 import { InterviewRoom } from "./pages/InterviewRoom";
 import { ResultsDashboard } from "./pages/ResultsDashboard";
@@ -117,6 +115,7 @@ function AppContent() {
     kind: TransitionKind;
     message: string;
     subMessage?: string;
+    durationMs?: number;
     leaving?: boolean;
   } | null>(null);
   const pendingAuthUser = useRef<AuthUser | null>(null);
@@ -226,23 +225,20 @@ function AppContent() {
         });
       } else {
         forgetActiveSession();
-        // Primero se muestran los resultados (también a quien entró por enlace).
-        // La despedida animada solo aparece cuando sale de ver los resultados.
+        if (isInviteMode) {
+          // Participante por enlace: despedida animada → bienvenida → pantalla de práctica
+          setTransition({
+            kind: "finish-interview",
+            message: t("transitionFinishTitle"),
+            subMessage: t("transitionFinishSub"),
+          });
+          return;
+        }
         setView({ name: "results", sessionId: session.id });
       }
     },
-    [view]
+    [view, isInviteMode, t]
   );
-
-  /** Participante por enlace: al salir de los resultados → despedida animada → bienvenida. */
-  const leaveInviteResults = useCallback(() => {
-    if (transition) return;
-    setTransition({
-      kind: "finish-interview",
-      message: t("transitionFinishTitle"),
-      subMessage: t("transitionFinishSub"),
-    });
-  }, [transition, t]);
 
   /** Pide confirmación antes de abandonar una entrevista en curso. */
   const requestExit = useCallback(() => {
@@ -254,6 +250,18 @@ function AppContent() {
     forgetActiveSession();
     setView({ name: "setup" });
   }, [view]);
+
+  /** Participante por enlace: pantalla de carga y regreso a la pantalla del enlace (otro intento). */
+  const leaveToInviteScreen = useCallback(() => {
+    setPendingExitConfirm(false);
+    forgetActiveSession();
+    setTransition({
+      kind: "leave-interview",
+      message: t("transitionLeaveTitle"),
+      subMessage: t("transitionLeaveSub"),
+      durationMs: 4000,
+    });
+  }, [t]);
 
   /** Confirma salida: marca Descartada y vuelve al setup (modo invite si aplica). */
   const confirmExit = useCallback(async () => {
@@ -268,27 +276,34 @@ function AppContent() {
           abandonedId = view.session.id;
         }
       }
-      forgetActiveSession();
       if (abandonedId) setLastAbandonedId(abandonedId);
+      if (isInviteMode) {
+        leaveToInviteScreen();
+        return;
+      }
+      forgetActiveSession();
       setPendingExitConfirm(false);
       setView({ name: "setup" });
     } finally {
       setExiting(false);
     }
-  }, [view]);
+  }, [view, isInviteMode, leaveToInviteScreen]);
 
   const goHome = requestExit;
 
-  /** Salida desde la pantalla de "prueba bloqueada": no hay nada que confirmar ni descartar. */
-  const exitBlocked = useCallback(() => {
-    forgetActiveSession();
+  /**
+   * Prueba bloqueada por actividad sospechosa: se sale directo, sin aviso de "perderás tu prueba".
+   * No se marca como Descartada: sigue Bloqueada.
+   */
+  const leaveBlocked = useCallback(() => {
     if (isInviteMode) {
-      // Participante por enlace: despedida animada → bienvenida
-      leaveInviteResults();
+      leaveToInviteScreen();
       return;
     }
+    setPendingExitConfirm(false);
+    forgetActiveSession();
     setView({ name: "setup" });
-  }, [isInviteMode, leaveInviteResults]);
+  }, [isInviteMode, leaveToInviteScreen]);
 
   /** "Realizar la prueba luego": sale sin descartar; la sesión queda en curso y se reanuda desde el historial. */
   const postponeInterview = useCallback(() => {
@@ -304,6 +319,8 @@ function AppContent() {
     setInviteValid(false);
     setInviteConfig(null);
     setView({ name: "setup" });
+    // Bienvenida ("Practica tu teoría. Ponla a prueba."); al pulsar Ingresar llega al panel principal
+    setShowLanding(true);
   }, []);
 
   const viewResults = useCallback((sessionId: string) => {
@@ -391,7 +408,9 @@ function AppContent() {
       setTransition(null);
       return;
     }
-    if (kind === "enter-control") {
+    if (kind === "leave-interview") {
+      setView({ name: "setup" }); // sigue en modo invitación: aparece la pantalla del enlace
+    } else if (kind === "enter-control") {
       setView({ name: "control" });
     } else if (kind === "logout-interviewer" || kind === "logout-practice") {
       // La sesión se cierra al final, para que durante la animación no se vea el cambio.
@@ -421,14 +440,6 @@ function AppContent() {
     }
   }, [auth.user, transition, t]);
 
-  // Cierre por inactividad: 5 min sin actividad → aviso con conteo de 3 min → se cierra la sesión.
-  // Se pausa durante una entrevista en curso (ya tiene su propio temporizador y antitrampa).
-  const interviewRunning = view.name === "interview" && view.session.status === "in_progress";
-  const idle = useIdleTimeout({
-    enabled: !!auth.user && !interviewRunning && !transition,
-    onLogout: signOut,
-  });
-
   // El centro de control es solo para entrevistadores
   const shown: View =
     view.name === "control" && auth.user?.role !== "interviewer" ? { name: "setup" } : view;
@@ -450,6 +461,7 @@ function AppContent() {
           kind={transition.kind}
           message={transition.message}
           subMessage={transition.subMessage}
+          durationMs={transition.durationMs}
           leaving={transition.leaving}
           onDone={() => void finishTransition()}
         />
@@ -565,17 +577,14 @@ function AppContent() {
             turns={shown.turns}
             onAnswered={onAnswered}
             onExit={goHome}
-            onExitBlocked={exitBlocked}
+            onExitBlocked={leaveBlocked}
             // Solo quien NO entró por enlace del entrevistador puede dejar la prueba para después
             onPostpone={isInviteMode ? undefined : postponeInterview}
           />
         )}
 
         {!restoring && !inviteLoading && shown.name === "results" && (
-          <ResultsDashboard
-            sessionId={shown.sessionId}
-            onBack={isInviteMode ? leaveInviteResults : goHome}
-          />
+          <ResultsDashboard sessionId={shown.sessionId} onBack={goHome} />
         )}
 
         {!restoring && !inviteLoading && shown.name === "control" && (
@@ -584,13 +593,6 @@ function AppContent() {
       </main>
 
 
-      <IdleWarningDialog
-        open={idle.showPrompt}
-        secondsLeft={idle.secondsLeft}
-        totalSeconds={Math.floor(GRACE_MS / 1000)}
-        onStay={idle.staySignedIn}
-        onSignOut={idle.signOutNow}
-      />
       <ConfirmDialog
         open={pendingExitConfirm}
         title={t("exitConfirmTitle")}

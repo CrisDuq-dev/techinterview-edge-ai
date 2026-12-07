@@ -86,7 +86,7 @@ export function LandingGate({ onEnter, onDone, invite = false }: Props) {
 
   return (
     <div
-      className={`tie-fade-in fixed inset-0 z-[80] flex flex-col items-center justify-center px-6 transition-all ease-out ${
+      className={`fixed inset-0 z-[80] flex flex-col items-center justify-center px-6 transition-all ease-out ${
         leaving
           ? "pointer-events-none bg-zinc-950/0 opacity-0 backdrop-blur-xl duration-[1000ms]"
           : "bg-zinc-950 opacity-100 backdrop-blur-none duration-300"
@@ -94,7 +94,7 @@ export function LandingGate({ onEnter, onDone, invite = false }: Props) {
     >
       {/* Todo el contenido se desenfoca y se agranda levemente al salir */}
       <div
-        className={`flex flex-col items-center transition-all duration-[900ms] ease-out ${
+        className={`tie-fade-soft flex flex-col items-center transition-all duration-[900ms] ease-out ${
           leaving ? "scale-105 blur-lg opacity-0" : "scale-100 blur-none opacity-100"
         }`}
       >
