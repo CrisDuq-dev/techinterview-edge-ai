@@ -300,6 +300,15 @@ export const api = {
     });
   },
 
+  /** Borra la conversación del servidor. `keepalive` permite enviarla aunque se esté cerrando la pestaña. */
+  chatDelete(threadId: string, keepalive = false) {
+    return request<{ deleted: boolean }>(`/chat/threads/${threadId}/delete`, {
+      method: "POST",
+      body: "{}",
+      keepalive,
+    });
+  },
+
   chatInbox() {
     return request<{ threads: InboxThread[] }>("/chat/interviewer/inbox");
   },

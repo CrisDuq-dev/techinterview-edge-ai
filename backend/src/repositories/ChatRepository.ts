@@ -64,6 +64,23 @@ export class ChatRepository {
     return row?.display_name ?? "";
   }
 
+  /**
+   * Entrevistador dueño de un enlace, aunque el enlace haya vencido, se haya desactivado o
+   * regenerado. Solo sirve para el chat/TECHI: empezar una prueba sigue exigiendo un enlace vigente.
+   */
+  async findInterviewerByToken(token: string): Promise<string | null> {
+    const row = await this.db
+      .prepare(
+        `SELECT user_id FROM invites WHERE token = ?
+         UNION
+         SELECT user_id FROM invite_token_history WHERE token = ?
+         LIMIT 1`
+      )
+      .bind(token, token)
+      .first<{ user_id: string }>();
+    return row?.user_id ?? null;
+  }
+
   // ── Hilos ─────────────────────────────────────────────
 
   async findById(id: string): Promise<ChatThreadRow | null> {
@@ -131,11 +148,27 @@ export class ChatRepository {
     return results ?? [];
   }
 
-  /** Limpieza ocasional: hilos viejos (los mensajes se borran en cascada). */
-  async deleteOld(): Promise<void> {
-    await this.db
-      .prepare(`DELETE FROM chat_threads WHERE updated_at < datetime('now', '-7 days')`)
-      .run();
+  /** Borra un hilo y sus mensajes (cascada). */
+  async deleteThread(id: string): Promise<void> {
+    await this.db.prepare(`DELETE FROM chat_threads WHERE id = ?`).bind(id).run();
+  }
+
+  /**
+   * Borra las conversaciones que ya no deben existir (los mensajes se borran en cascada):
+   *  - toda conversación a los 30 minutos de abrirse (la misma ventana que dura un enlace),
+   *  - las ya terminadas / rechazadas / vencidas hace más de 10 minutos,
+   * y los enlaces retirados con más de 7 días.
+   */
+  async purgeExpired(): Promise<void> {
+    await this.db.batch([
+      this.db.prepare(`DELETE FROM chat_threads WHERE created_at < datetime('now', '-30 minutes')`),
+      this.db.prepare(
+        `DELETE FROM chat_threads
+          WHERE status IN ('declined', 'expired', 'closed')
+            AND updated_at < datetime('now', '-10 minutes')`
+      ),
+      this.db.prepare(`DELETE FROM invite_token_history WHERE retired_at < datetime('now', '-7 days')`),
+    ]);
   }
 
   // ── Mensajes ──────────────────────────────────────────

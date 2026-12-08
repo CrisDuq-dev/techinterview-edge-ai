@@ -87,6 +87,12 @@ export class ChatController {
     return c.json({ success: true, data });
   }
 
+  async remove(c: Ctx) {
+    const ownerId = requireOwnerId(c);
+    const data = await this.service(c).participantDelete(threadId(c), ownerId);
+    return c.json({ success: true, data });
+  }
+
   async close(c: Ctx) {
     const ownerId = requireOwnerId(c);
     const data = await this.service(c).participantClose(threadId(c), ownerId);

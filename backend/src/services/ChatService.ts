@@ -5,7 +5,6 @@ import {
   type ChatStatus,
   type ChatThreadRow,
 } from "../repositories/ChatRepository";
-import { InviteRepository } from "../repositories/InviteRepository";
 import { generateUuid } from "../utils/uuid";
 import { ConflictError, NotFoundError, UnauthorizedError, ValidationError } from "../utils/errors";
 import type { UserRow } from "../types/domain";
@@ -64,11 +63,9 @@ function cleanBody(body: string): string {
  */
 export class ChatService {
   private readonly repo: ChatRepository;
-  private readonly invites: InviteRepository;
 
   constructor(db: D1Database) {
     this.repo = new ChatRepository(db);
-    this.invites = new InviteRepository(db);
   }
 
   // ── Lado participante (se identifica con el token del enlace + su X-Owner-Id) ──
@@ -82,10 +79,11 @@ export class ChatService {
     ownerId: string,
     name: string
   ): Promise<{ available: boolean; thread: ParticipantThreadView | null }> {
-    const invite = await this.invites.findByToken(token.trim().toLowerCase());
-    if (!invite) throw new NotFoundError("Invite");
+    // Funciona también con un enlace vencido o retirado: así el participante puede pedir uno nuevo
+    const interviewerId = await this.repo.findInterviewerByToken(token.trim().toLowerCase());
+    if (!interviewerId) throw new NotFoundError("Invite");
+    await this.repo.purgeExpired();
 
-    const interviewerId = invite.user_id;
     const interviewerName = await this.repo.interviewerName(interviewerId);
 
     // ¿Ya hay una conversación abierta de este navegador con este entrevistador?
@@ -132,6 +130,14 @@ export class ChatService {
     return toMessage(message);
   }
 
+  /** Borra la conversación (termina la prueba, sale del sistema…). Es idempotente. */
+  async participantDelete(threadId: string, ownerId: string): Promise<{ deleted: boolean }> {
+    const thread = await this.repo.findById(threadId);
+    if (!thread || thread.participant_owner_id !== ownerId) return { deleted: false };
+    await this.repo.deleteThread(thread.id);
+    return { deleted: true };
+  }
+
   /** El participante cancela la solicitud o termina la conversación y vuelve con TECHI. */
   async participantClose(threadId: string, ownerId: string): Promise<{ status: ChatStatus }> {
     const thread = await this.mustBeParticipant(threadId, ownerId);
@@ -147,7 +153,7 @@ export class ChatService {
   async inbox(user: UserRow): Promise<InboxThreadView[]> {
     this.mustBeInterviewer(user);
     await this.repo.touchPresence(user.id);
-    if (Math.random() < 0.01) await this.repo.deleteOld();
+    await this.repo.purgeExpired();
 
     const rows = await this.repo.listForInterviewer(user.id);
     return rows.map((r) => ({

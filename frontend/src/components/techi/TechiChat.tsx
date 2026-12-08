@@ -14,12 +14,15 @@ import { api, ApiError } from "../../lib/api";
 import { useI18n } from "../../i18n/I18nContext";
 import { FAQ_VISIBLE, techiFaqs, techiText, type TechiFaq } from "../../i18n/techiContent";
 import type { ChatMessage, ChatPollResult } from "../../types/api";
+import { HINT_KEY, NAME_KEY, THREAD_KEY } from "../../lib/techiSession";
 
 interface Props {
   /** Token del enlace que le compartió el entrevistador. */
   inviteToken: string;
   /** Nombre del participante si ya lo escribió (durante la prueba). */
   candidateName?: string;
+  /** true = su enlace no funciona (vencido, regenerado o inválido). */
+  linkProblem?: boolean;
 }
 
 type Mode = "ai" | "askName" | "requesting" | "human";
@@ -32,9 +35,6 @@ interface Msg {
   serverId?: number;
 }
 
-const THREAD_KEY = "tie_techi_thread";
-const NAME_KEY = "tie_techi_name";
-const HINT_KEY = "tie_techi_hint_seen";
 
 function readSession(key: string): string | null {
   try {
@@ -91,7 +91,7 @@ function TypingDots({ label }: { label: string }) {
  * Responde preguntas frecuentes al instante, contesta preguntas libres con IA y permite
  * pasar a un chat en vivo con el entrevistador.
  */
-export function TechiChat({ inviteToken, candidateName }: Props) {
+export function TechiChat({ inviteToken, candidateName, linkProblem = false }: Props) {
   const { lang } = useI18n();
   const t = useCallback(
     (key: Parameters<typeof techiText>[1], params?: Record<string, string | number>) =>
@@ -126,6 +126,16 @@ export function TechiChat({ inviteToken, candidateName }: Props) {
   openRef.current = open;
   messagesRef.current = messages;
 
+  // Al cerrar el sistema (o recargar), la conversación se borra del servidor
+  useEffect(() => {
+    const onHide = () => {
+      const id = readSession(THREAD_KEY);
+      if (id) void api.chatDelete(id, true).catch(() => undefined);
+    };
+    window.addEventListener("pagehide", onHide);
+    return () => window.removeEventListener("pagehide", onHide);
+  }, []);
+
   // Si el participante ya escribió su nombre en la prueba, lo usamos
   useEffect(() => {
     const n = candidateName?.trim();
@@ -135,7 +145,7 @@ export function TechiChat({ inviteToken, candidateName }: Props) {
     }
   }, [candidateName]);
 
-  const faqs = useMemo(() => techiFaqs(lang), [lang]);
+  const faqs = useMemo(() => techiFaqs(lang, linkProblem), [lang, linkProblem]);
   const remaining = useMemo(() => faqs.filter((f) => !asked.includes(f.id)), [faqs, asked]);
   const visibleFaqs = remaining.slice(0, FAQ_VISIBLE);
   const moreFaqs = remaining.slice(FAQ_VISIBLE);
@@ -522,7 +532,7 @@ export function TechiChat({ inviteToken, candidateName }: Props) {
         {/* Presentación de TECHI */}
         <div className="tie-msg-in flex">
           <div className="max-w-[88%] rounded-2xl rounded-tl-md border border-zinc-700/60 bg-zinc-800/80 px-3.5 py-2.5 text-[13px] leading-relaxed text-zinc-100">
-            {t("intro", { name: firstName ? `, ${firstName}` : "" })}
+            {linkProblem ? t("introLink") : t("intro", { name: firstName ? `, ${firstName}` : "" })}
           </div>
         </div>
 

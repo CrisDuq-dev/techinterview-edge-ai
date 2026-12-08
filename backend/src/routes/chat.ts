@@ -22,6 +22,7 @@ chatRouter.post("/threads", chatRequestRateLimit, (c) => controller.request(c));
 chatRouter.get("/threads/:id/poll", (c) => controller.poll(c));
 chatRouter.post("/threads/:id/messages", chatSendRateLimit, (c) => controller.send(c));
 chatRouter.post("/threads/:id/close", (c) => controller.close(c));
+chatRouter.post("/threads/:id/delete", (c) => controller.remove(c));
 
 // Entrevistador
 chatRouter.get("/interviewer/inbox", (c) => controller.inbox(c));

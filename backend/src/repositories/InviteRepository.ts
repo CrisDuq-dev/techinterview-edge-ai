@@ -62,19 +62,29 @@ export class InviteRepository {
   /** Regenera el token (invalida el anterior) y reinicia la caducidad. Mantiene la config. */
   async regenerate(userId: string, newToken: string): Promise<InviteRow> {
     const modifier = `+${INVITE_TTL_MINUTES} minutes`;
-    const row = await this.db
-      .prepare(
-        `UPDATE invites
-            SET token = ?,
-                is_active = 1,
-                expires_at = datetime('now', ?),
-                updated_at = datetime('now')
-          WHERE user_id = ?
-          RETURNING *`
-      )
-      .bind(newToken, modifier, userId)
-      .first<InviteRow>();
+    // El token anterior se guarda en el historial (solo sirve para contactar al entrevistador por chat)
+    const [, updated] = await this.db.batch<InviteRow>([
+      this.db
+        .prepare(
+          `INSERT INTO invite_token_history (token, user_id)
+           SELECT token, user_id FROM invites WHERE user_id = ?
+           ON CONFLICT(token) DO NOTHING`
+        )
+        .bind(userId),
+      this.db
+        .prepare(
+          `UPDATE invites
+              SET token = ?,
+                  is_active = 1,
+                  expires_at = datetime('now', ?),
+                  updated_at = datetime('now')
+            WHERE user_id = ?
+            RETURNING *`
+        )
+        .bind(newToken, modifier, userId),
+    ]);
 
+    const row = updated.results?.[0];
     if (!row) throw new Error("Failed to regenerate invite");
     return row;
   }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, MessageCircle, Minus, Send } from "lucide-react";
-import { api } from "../../lib/api";
+import { api, ApiError } from "../../lib/api";
 import { useAuth } from "../../auth/AuthContext";
 import { useI18n } from "../../i18n/I18nContext";
 import { techiText } from "../../i18n/techiContent";
@@ -148,7 +148,13 @@ export function InterviewerChatDock() {
           setEnded((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
           return; // conversación terminada: dejamos de consultar
         }
-      } catch {
+      } catch (err) {
+        if (cancelled) return;
+        if (err instanceof ApiError && err.code === "NOT_FOUND") {
+          // La conversación ya no existe (el participante la borró o venció el enlace)
+          setEnded((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
+          return;
+        }
         /* error transitorio */
       }
       if (!cancelled) timer = window.setTimeout(tick, document.hidden ? 8000 : THREAD_POLL_MS);

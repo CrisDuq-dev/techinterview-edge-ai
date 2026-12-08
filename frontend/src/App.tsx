@@ -21,6 +21,7 @@ import { useI18n } from "./i18n/I18nContext";
 import { LandingGate } from "./components/LandingGate";
 import { TechiChat } from "./components/techi/TechiChat";
 import { InterviewerChatDock } from "./components/techi/InterviewerChatDock";
+import { endTechiSession } from "./lib/techiSession";
 import { areAnimationsEnabled, useAnimationsEnabled } from "./lib/motion";
 import { TransitionOverlay, type TransitionKind } from "./components/TransitionOverlay";
 
@@ -317,7 +318,15 @@ function AppContent() {
   }, []);
 
   /** Sale del modo invitación y va al panel principal (historial del navegador). */
+  // Cambia al terminar/salir de la prueba: borra el chat y reinicia TECHI desde cero
+  const [chatEpoch, setChatEpoch] = useState(0);
+  const resetChat = useCallback(() => {
+    endTechiSession();
+    setChatEpoch((n) => n + 1);
+  }, []);
+
   const goMainPanel = useCallback(() => {
+    resetChat();
     clearStoredInviteToken();
     setInviteToken(null);
     setInviteError(null);
@@ -326,7 +335,7 @@ function AppContent() {
     setView({ name: "setup" });
     // Bienvenida ("Practica tu teoría. Ponla a prueba."); al pulsar Ingresar llega al panel principal
     if (areAnimationsEnabled()) setShowLanding(true);
-  }, []);
+  }, [resetChat]);
 
   const viewResults = useCallback((sessionId: string) => {
     forgetActiveSession();
@@ -400,6 +409,7 @@ function AppContent() {
   /** La carga llegó al 100 %: se cambia de pantalla detrás y la transición se disuelve. */
   const finishTransition = useCallback(async () => {
     const kind = transition?.kind;
+    if (kind === "finish-interview" || kind === "leave-interview") resetChat();
     if (kind === "finish-interview") {
       // Termina el vínculo con el enlace: de aquí en adelante practica por su cuenta.
       clearStoredInviteToken();
@@ -427,7 +437,7 @@ function AppContent() {
     if (kind !== "login-practice" && kind !== "welcome-practice") startReveal();
     setTransition((prev) => (prev ? { ...prev, leaving: true } : prev));
     window.setTimeout(() => setTransition(null), 950);
-  }, [transition, auth, startReveal]);
+  }, [transition, auth, startReveal, resetChat]);
 
   // Sin animaciones: las pantallas de carga se saltan y el cambio ocurre al instante
   const finishingRef = useRef(false);
@@ -571,6 +581,14 @@ function AppContent() {
               </p>
             </div>
             <p className="text-xs text-zinc-500">{t("inviteContactInterviewer")}</p>
+            {/* Solo cuando el enlace no funciona: salir del modo invitación */}
+            <button
+              type="button"
+              onClick={goMainPanel}
+              className="mt-2 inline-flex items-center justify-center rounded-lg border border-zinc-700 bg-zinc-950 px-5 py-2.5 text-sm text-zinc-300 transition hover:border-zinc-500 hover:text-zinc-100"
+            >
+              {t("inviteGoMainPanel")}
+            </button>
           </div>
         )}
 
@@ -613,9 +631,15 @@ function AppContent() {
       </main>
 
       {/* TECHI: agente IA + chat con el entrevistador. Solo para participantes con enlace compartido */}
-      {isInviteMode && inviteToken && !showLanding && (shown.name === "setup" || shown.name === "interview") && (
+      {inviteToken &&
+        !showLanding &&
+        !restoring &&
+        !inviteLoading &&
+        ((isInviteMode && (shown.name === "setup" || shown.name === "interview")) || !!inviteError) && (
         <TechiChat
+          key={chatEpoch}
           inviteToken={inviteToken}
+          linkProblem={!!inviteError}
           candidateName={shown.name === "interview" ? shown.session.candidate_name : undefined}
         />
       )}

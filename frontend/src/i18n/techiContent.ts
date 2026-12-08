@@ -27,6 +27,8 @@ const STRINGS = {
     minimize: "Minimizar",
     intro:
       "¡Hola{name}! Soy TECHI, tu agente IA. Resuelvo dudas sobre la prueba: tiempos, reglas, seguridad y cómo te evalúan. No puedo darte respuestas de las preguntas técnicas. Elige una pregunta o escribe la tuya.",
+    introLink:
+      "¡Hola! Soy TECHI, tu agente IA. Veo que tu enlace no funciona (venció o ya no es válido). Puedo explicarte qué hacer, o puedes escribirle al entrevistador para que te envíe uno nuevo desde el menú ⋯.",
     faqTitle: "Preguntas frecuentes",
     faqMore: "Ver más ({n})",
     faqLess: "Ver menos",
@@ -82,6 +84,8 @@ const STRINGS = {
     minimize: "Minimize",
     intro:
       "Hi{name}! I'm TECHI, your AI agent. I answer questions about the test: timing, rules, security and how you're evaluated. I can't give you answers to the technical questions. Pick a question or type your own.",
+    introLink:
+      "Hi! I'm TECHI, your AI agent. I can see your link isn't working (it expired or is no longer valid). I can explain what to do, or you can message the interviewer from the ⋯ menu so they send you a new one.",
     faqTitle: "Frequently asked questions",
     faqMore: "See more ({n})",
     faqLess: "See less",
@@ -300,6 +304,20 @@ const FAQ: Record<Language, TechiFaq[]> = {
   ],
 };
 
-export function techiFaqs(lang: Language): TechiFaq[] {
-  return FAQ[lang];
+/** Pregunta extra que solo aparece cuando el enlace del participante no funciona. */
+const LINK_FAQ: Record<Language, TechiFaq> = {
+  es: {
+    id: "linkDead",
+    q: "Mi enlace no funciona, ¿qué hago?",
+    a: "Los enlaces duran 30 minutos y, si el entrevistador genera uno nuevo, el anterior deja de servir. Pídele un enlace nuevo: puedes escribirle desde aquí, en el menú ⋯ → «Hablar con el entrevistador».",
+  },
+  en: {
+    id: "linkDead",
+    q: "My link doesn't work, what do I do?",
+    a: "Links last 30 minutes and, if the interviewer generates a new one, the old one stops working. Ask them for a new link: you can message them from here, in the ⋯ menu → \"Talk to the interviewer\".",
+  },
+};
+
+export function techiFaqs(lang: Language, linkProblem = false): TechiFaq[] {
+  return linkProblem ? [LINK_FAQ[lang], ...FAQ[lang]] : FAQ[lang];
 }
