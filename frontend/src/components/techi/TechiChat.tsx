@@ -107,6 +107,8 @@ export function TechiChat({ inviteToken, candidateName, linkProblem = false }: P
   const [input, setInput] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [faqExpanded, setFaqExpanded] = useState(false);
+  // Tras la primera pregunta, las frecuentes quedan plegadas bajo su título
+  const [faqOpen, setFaqOpen] = useState(false);
   const [asked, setAsked] = useState<string[]>([]);
   const [unread, setUnread] = useState(0);
   const [interviewerName, setInterviewerName] = useState("");
@@ -326,6 +328,8 @@ export function TechiChat({ inviteToken, candidateName, linkProblem = false }: P
   // ── TECHI (IA) ──
   const askFaq = (faq: TechiFaq) => {
     if (typing) return;
+    setFaqOpen(false);
+    setFaqExpanded(false);
     setAsked((prev) => [...prev, faq.id]);
     push("me", faq.q);
     setTyping(true);
@@ -567,55 +571,79 @@ export function TechiChat({ inviteToken, candidateName, linkProblem = false }: P
 
         {typing && <TypingDots label={t("typing")} />}
 
-        {/* Preguntas frecuentes */}
+        {/* Preguntas frecuentes: visibles al inicio; después, plegadas bajo su título */}
         {mode === "ai" && remaining.length > 0 && !typing && (
           <div className="tie-msg-in space-y-2 pt-1">
-            <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-zinc-500">
-              <Sparkles size={12} className="text-cyan-400" />
-              {t("faqTitle")}
-            </p>
-            <div className="flex flex-col gap-1.5">
-              {visibleFaqs.map((f) => (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => askFaq(f)}
-                  className="rounded-xl border border-zinc-700 bg-zinc-800/50 px-3 py-2 text-left text-xs text-zinc-200 transition hover:border-cyan-500/50 hover:bg-cyan-500/10 hover:text-cyan-100"
-                >
-                  {f.q}
-                </button>
-              ))}
-            </div>
+            {messages.length === 0 ? (
+              <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-zinc-500">
+                <Sparkles size={12} className="text-cyan-400" />
+                {t("faqTitle")}
+              </p>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setFaqOpen((v) => !v);
+                  setFaqExpanded(false);
+                }}
+                aria-expanded={faqOpen}
+                className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-zinc-500 transition hover:text-cyan-300"
+              >
+                <Sparkles size={12} className="text-cyan-400" />
+                {t("faqTitle")}
+                <ChevronDown
+                  size={13}
+                  className={`transition-transform duration-200 ${faqOpen ? "rotate-180" : ""}`}
+                />
+              </button>
+            )}
 
-            {moreFaqs.length > 0 && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setFaqExpanded((v) => !v)}
-                  aria-expanded={faqExpanded}
-                  className="flex items-center gap-1 text-xs font-medium text-cyan-400 transition hover:text-cyan-300"
-                >
-                  {faqExpanded ? t("faqLess") : t("faqMore", { n: moreFaqs.length })}
-                  <ChevronDown
-                    size={14}
-                    className={`transition-transform duration-200 ${faqExpanded ? "rotate-180" : ""}`}
-                  />
-                </button>
-                {faqExpanded && (
-                  <div className="tie-pop-in max-h-44 space-y-1.5 overflow-y-auto rounded-xl border border-zinc-800 bg-zinc-950/60 p-1.5">
-                    {moreFaqs.map((f) => (
-                      <button
-                        key={f.id}
-                        type="button"
-                        onClick={() => askFaq(f)}
-                        className="w-full rounded-lg px-2.5 py-2 text-left text-xs text-zinc-300 transition hover:bg-cyan-500/10 hover:text-cyan-100"
-                      >
-                        {f.q}
-                      </button>
-                    ))}
-                  </div>
+            {(messages.length === 0 || faqOpen) && (
+              <div className={`space-y-2 ${messages.length > 0 ? "tie-pop-in" : ""}`}>
+                <div className="flex flex-col gap-1.5">
+                  {visibleFaqs.map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => askFaq(f)}
+                      className="rounded-xl border border-zinc-700 bg-zinc-800/50 px-3 py-2 text-left text-xs text-zinc-200 transition hover:border-cyan-500/50 hover:bg-cyan-500/10 hover:text-cyan-100"
+                    >
+                      {f.q}
+                    </button>
+                  ))}
+                </div>
+
+                {moreFaqs.length > 0 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setFaqExpanded((v) => !v)}
+                      aria-expanded={faqExpanded}
+                      className="flex items-center gap-1 text-xs font-medium text-cyan-400 transition hover:text-cyan-300"
+                    >
+                      {faqExpanded ? t("faqLess") : t("faqMore", { n: moreFaqs.length })}
+                      <ChevronDown
+                        size={14}
+                        className={`transition-transform duration-200 ${faqExpanded ? "rotate-180" : ""}`}
+                      />
+                    </button>
+                    {faqExpanded && (
+                      <div className="tie-pop-in max-h-44 space-y-1.5 overflow-y-auto rounded-xl border border-zinc-800 bg-zinc-950/60 p-1.5">
+                        {moreFaqs.map((f) => (
+                          <button
+                            key={f.id}
+                            type="button"
+                            onClick={() => askFaq(f)}
+                            className="w-full rounded-lg px-2.5 py-2 text-left text-xs text-zinc-300 transition hover:bg-cyan-500/10 hover:text-cyan-100"
+                          >
+                            {f.q}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </>
                 )}
-              </>
+              </div>
             )}
           </div>
         )}
