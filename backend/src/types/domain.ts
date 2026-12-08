@@ -32,6 +32,8 @@ export interface InterviewSession {
   owner_id: string | null;
   /** 1 = sesión creada mediante enlace de invitación de un entrevistador. */
   via_invite: number;
+  /** Infracciones de anti-trampa registradas (a la 2ª la sesión pasa a "blocked"). */
+  cheat_warnings: number;
   created_at: string;
 }
 

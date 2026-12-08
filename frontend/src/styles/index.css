@@ -123,7 +123,7 @@ body {
 .tie-modal-in { animation: tie-modal 450ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 .tie-view-in  { animation: tie-view 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 @media (prefers-reduced-motion: reduce) {
-  .tie-fade-in, .tie-fade-soft, .tie-modal-in, .tie-view-in, .tie-route-in, .tie-pop-in { animation: none; }
+  .tie-fade-in, .tie-fade-soft, .tie-modal-in, .tie-view-in, .tie-route-in, .tie-pop-in, .tie-chat-in, .tie-msg-in, .tie-dot, .tie-ring { animation: none; }
 }
 
 /* ── Cambio de pantalla (Centro de control ⇄ Nueva entrevista ⇄ Resultados…) ── */
@@ -147,3 +147,28 @@ html[data-motion="off"] *::after {
   transition-delay: 0ms !important;
   scroll-behavior: auto !important;
 }
+
+/* ── TECHI: chat flotante ── */
+@keyframes tie-chat-open {
+  from { opacity: 0; transform: translateY(16px) scale(0.94); filter: blur(6px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+.tie-chat-in { animation: tie-chat-open 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards; transform-origin: bottom right; }
+
+@keyframes tie-msg {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+.tie-msg-in { animation: tie-msg 240ms ease-out backwards; }
+
+@keyframes tie-dot {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+  40%           { transform: translateY(-4px); opacity: 1; }
+}
+.tie-dot { animation: tie-dot 1.1s infinite ease-in-out; }
+
+@keyframes tie-ring {
+  0%   { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+.tie-ring { animation: tie-ring 2.4s ease-out infinite; }

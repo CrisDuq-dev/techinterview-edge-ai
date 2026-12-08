@@ -101,3 +101,37 @@ export interface InviteInfo {
   /** null = aún no configurado. */
   config: InviteConfig | null;
 }
+
+// ─── Chat TECHI ───
+
+export type ChatStatus = "requested" | "active" | "declined" | "expired" | "closed";
+
+export interface ChatMessage {
+  id: number;
+  sender: "participant" | "interviewer";
+  body: string;
+  created_at: string;
+}
+
+/** Hilo visto por el participante. */
+export interface ChatThreadView {
+  id: string;
+  status: ChatStatus;
+  interviewer_name: string;
+}
+
+export interface ChatPollResult {
+  status: ChatStatus;
+  interviewer_name: string;
+  messages: ChatMessage[];
+}
+
+/** Conversación pendiente o activa en la bandeja del entrevistador. */
+export interface InboxThread {
+  id: string;
+  participant_name: string;
+  status: "requested" | "active";
+  created_at: string;
+  unread: number;
+  last_message_id: number | null;
+}

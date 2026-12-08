@@ -6,6 +6,7 @@ import { sessionsRouter } from "./routes/sessions";
 import { translateRouter } from "./routes/translate";
 import { authRouter } from "./routes/auth";
 import { invitesRouter } from "./routes/invites";
+import { chatRouter } from "./routes/chat";
 
 /**
  * TechInterview Edge AI — Cloudflare Worker entry point.
@@ -48,6 +49,7 @@ app.route("/api/v1/sessions", sessionsRouter);
 app.route("/api/v1/translate", translateRouter);
 app.route("/api/v1/auth", authRouter);
 app.route("/api/v1/invites", invitesRouter);
+app.route("/api/v1/chat", chatRouter);
 
 // SPA fallback: let Cloudflare Assets handle non-API routes
 app.all("*", async (c) => {

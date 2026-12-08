@@ -7,6 +7,11 @@ import type {
   AuthUser,
   InviteInfo,
   InviteConfig,
+  ChatMessage,
+  ChatPollResult,
+  ChatStatus,
+  ChatThreadView,
+  InboxThread,
 } from "../types/api";
 import type { Language } from "../i18n/translations";
 import { getOwnerId } from "./owner";
@@ -255,6 +260,82 @@ export const api = {
       interviewer_id: string;
       config: InviteConfig | null;
     }>(`/invites/resolve/${encodeURIComponent(token)}`);
+  },
+
+  // ─── TECHI: agente IA y chat con el entrevistador ───
+  techiAsk(payload: {
+    token: string;
+    message: string;
+    lang: Language;
+    history: Array<{ role: "user" | "assistant"; content: string }>;
+  }) {
+    return request<{ reply: string }>("/chat/ask", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  chatRequest(payload: { token: string; name: string }) {
+    return request<{ available: boolean; thread: ChatThreadView | null }>("/chat/threads", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  chatPoll(threadId: string, after: number) {
+    return request<ChatPollResult>(`/chat/threads/${threadId}/poll?after=${after}`);
+  },
+
+  chatSend(threadId: string, body: string) {
+    return request<ChatMessage>(`/chat/threads/${threadId}/messages`, {
+      method: "POST",
+      body: JSON.stringify({ body }),
+    });
+  },
+
+  chatClose(threadId: string) {
+    return request<{ status: ChatStatus }>(`/chat/threads/${threadId}/close`, {
+      method: "POST",
+      body: "{}",
+    });
+  },
+
+  chatInbox() {
+    return request<{ threads: InboxThread[] }>("/chat/interviewer/inbox");
+  },
+
+  chatAccept(threadId: string) {
+    return request<{ status: ChatStatus }>(`/chat/interviewer/threads/${threadId}/accept`, {
+      method: "POST",
+      body: "{}",
+    });
+  },
+
+  chatDecline(threadId: string) {
+    return request<{ status: ChatStatus }>(`/chat/interviewer/threads/${threadId}/decline`, {
+      method: "POST",
+      body: "{}",
+    });
+  },
+
+  chatInterviewerMessages(threadId: string, after: number) {
+    return request<{ status: ChatStatus; messages: ChatMessage[] }>(
+      `/chat/interviewer/threads/${threadId}/messages?after=${after}`
+    );
+  },
+
+  chatInterviewerSend(threadId: string, body: string) {
+    return request<ChatMessage>(`/chat/interviewer/threads/${threadId}/messages`, {
+      method: "POST",
+      body: JSON.stringify({ body }),
+    });
+  },
+
+  chatInterviewerClose(threadId: string) {
+    return request<{ status: ChatStatus }>(`/chat/interviewer/threads/${threadId}/close`, {
+      method: "POST",
+      body: "{}",
+    });
   },
 
   /** Reporta infracción de anti-cheat (cambio de pestaña / pérdida de foco). */

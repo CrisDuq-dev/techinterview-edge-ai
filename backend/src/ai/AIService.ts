@@ -503,6 +503,52 @@ Write the ideal candidate answer.`;
     throw new Error(`Unexpected AI result type: ${typeof result}`);
   }
 
+  /**
+   * TECHI: respuesta corta y conversacional (texto libre, sin JSON).
+   * `history` son los últimos turnos de la conversación (ya recortados por el servicio).
+   */
+  async techiReply(params: {
+    system: string;
+    history: Array<{ role: "user" | "assistant"; content: string }>;
+    message: string;
+  }): Promise<string> {
+    let lastError: unknown;
+
+    for (let attempt = 0; attempt <= 1; attempt++) {
+      const startedAt = Date.now();
+      try {
+        const result = await this.ai.run(MODEL, {
+          messages: [
+            { role: "system", content: params.system },
+            ...params.history,
+            { role: "user", content: params.message },
+          ],
+          max_tokens: 260,
+          temperature: 0.3,
+        });
+
+        let text: string;
+        if (typeof result === "object" && result !== null && "response" in result) {
+          const resp = (result as { response: unknown }).response;
+          text = typeof resp === "string" ? resp : String(resp);
+        } else {
+          text = String(result);
+        }
+        text = text.trim();
+        if (!text) throw new Error("Empty TECHI reply");
+
+        console.log(`[AIService] techi OK en ${Date.now() - startedAt} ms (intento ${attempt + 1})`);
+        return text;
+      } catch (err) {
+        lastError = err;
+        console.warn(`[AIService] TECHI attempt ${attempt + 1} failed:`, err);
+        if (attempt < 1) await sleep(300);
+      }
+    }
+
+    throw new InternalError(`TECHI reply failed: ${String(lastError)}`);
+  }
+
   private async runTextPrompt(system: string, user: string): Promise<string> {
     let lastError: unknown;
 

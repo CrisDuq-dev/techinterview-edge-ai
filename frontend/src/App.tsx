@@ -19,6 +19,8 @@ import { ConfirmDialog } from "./components/ConfirmDialog";
 import { UserMenu } from "./components/UserMenu";
 import { useI18n } from "./i18n/I18nContext";
 import { LandingGate } from "./components/LandingGate";
+import { TechiChat } from "./components/techi/TechiChat";
+import { InterviewerChatDock } from "./components/techi/InterviewerChatDock";
 import { areAnimationsEnabled, useAnimationsEnabled } from "./lib/motion";
 import { TransitionOverlay, type TransitionKind } from "./components/TransitionOverlay";
 
@@ -610,6 +612,15 @@ function AppContent() {
         </div>
       </main>
 
+      {/* TECHI: agente IA + chat con el entrevistador. Solo para participantes con enlace compartido */}
+      {isInviteMode && inviteToken && !showLanding && (shown.name === "setup" || shown.name === "interview") && (
+        <TechiChat
+          inviteToken={inviteToken}
+          candidateName={shown.name === "interview" ? shown.session.candidate_name : undefined}
+        />
+      )}
+      {/* Panel del entrevistador: solicitudes de chat y conversaciones en vivo */}
+      {auth.user?.role === "interviewer" && !showLanding && <InterviewerChatDock />}
 
       <ConfirmDialog
         open={pendingExitConfirm}

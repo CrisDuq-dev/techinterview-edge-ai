@@ -107,3 +107,22 @@ export const translateRateLimit = rateLimit([
   { scope: "tr-ip", windowSeconds: TEN_MINUTES, limit: 200, subject: byIp },
   dailyCap,
 ]);
+
+/** TECHI: preguntas a la IA (más baratas que una entrevista, pero también usan IA). */
+export const techiRateLimit = rateLimit([
+  { scope: "techi-owner", windowSeconds: TEN_MINUTES, limit: 30, subject: byOwner },
+  { scope: "techi-ip", windowSeconds: TEN_MINUTES, limit: 100, subject: byIp },
+  dailyCap,
+]);
+
+/** Chat: pedir hablar con el entrevistador. */
+export const chatRequestRateLimit = rateLimit([
+  { scope: "chat-req-owner", windowSeconds: TEN_MINUTES, limit: 10, subject: byOwner },
+  { scope: "chat-req-ip", windowSeconds: TEN_MINUTES, limit: 40, subject: byIp },
+]);
+
+/** Chat: enviar mensajes (participante y entrevistador). */
+export const chatSendRateLimit = rateLimit([
+  { scope: "chat-send-owner", windowSeconds: 60, limit: 30, subject: byOwner },
+  { scope: "chat-send-ip", windowSeconds: 60, limit: 90, subject: byIp },
+]);
