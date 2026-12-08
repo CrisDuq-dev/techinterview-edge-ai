@@ -526,9 +526,20 @@ export function TechiChat({ inviteToken, candidateName, linkProblem = false }: P
           <div className="flex items-center gap-2">
             <p className="truncate text-sm font-semibold text-zinc-50">{title}</p>
             {!humanLike && (
-              <span className="flex items-center gap-0.5 rounded-md border border-cyan-500/40 bg-cyan-500/10 px-1.5 py-px text-[9px] font-bold tracking-wide text-cyan-300">
-                <Cpu size={8} /> IA
-              </span>
+              <>
+                <span className="flex items-center gap-0.5 rounded-md border border-cyan-500/40 bg-cyan-500/10 px-1.5 py-px text-[9px] font-bold tracking-wide text-cyan-300">
+                  <Cpu size={8} /> IA
+                </span>
+                <button
+                  type="button"
+                  onClick={toggleLang}
+                  aria-label={t("langToggle")}
+                  title={t("langToggle")}
+                  className="flex items-center gap-0.5 rounded-md border border-cyan-500/40 bg-cyan-500/10 px-1.5 py-px text-[9px] font-bold tracking-wide text-cyan-300 transition hover:border-cyan-400 hover:bg-cyan-500/25"
+                >
+                  <Languages size={8} /> {lang.toUpperCase()}
+                </button>
+              </>
             )}
           </div>
           <p className="truncate text-[11px] text-zinc-400">{subtitle}</p>
@@ -681,8 +692,7 @@ export function TechiChat({ inviteToken, candidateName, linkProblem = false }: P
       </div>
 
       {/* Entrada de texto */}
-      <div className="border-t border-zinc-800 bg-zinc-900">
-      <div className={`relative flex items-center gap-2 px-2.5 pt-2.5 ${humanLike ? "pb-2.5" : "pb-1.5"}`}>
+      <div className="relative flex items-center gap-2 border-t border-zinc-800 bg-zinc-900 p-2.5">
         <div ref={menuRef} className="relative">
           <button
             type="button"
@@ -749,22 +759,6 @@ export function TechiChat({ inviteToken, candidateName, linkProblem = false }: P
         >
           <Send size={16} />
         </button>
-      </div>
-
-      {/* Idioma de TECHI: botoncito justo debajo de los ⋯ */}
-      {!humanLike && (
-        <div className="px-2.5 pb-2">
-          <button
-            type="button"
-            onClick={toggleLang}
-            aria-label={t("langToggle")}
-            title={t("langToggle")}
-            className="flex items-center gap-0.5 rounded-md border border-cyan-500/40 bg-cyan-500/10 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-cyan-300 transition hover:border-cyan-400 hover:bg-cyan-500/25"
-          >
-            <Languages size={8} /> {lang.toUpperCase()}
-          </button>
-        </div>
-      )}
       </div>
     </div>
   );
