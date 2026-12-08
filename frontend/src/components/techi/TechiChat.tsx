@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronDown,
   Cpu,
+  Languages,
   Loader2,
   MessageCircle,
   MoreHorizontal,
@@ -14,6 +15,7 @@ import { api, ApiError } from "../../lib/api";
 import { useI18n } from "../../i18n/I18nContext";
 import { FAQ_VISIBLE, techiFaqs, techiText, type TechiFaq } from "../../i18n/techiContent";
 import type { ChatMessage, ChatPollResult } from "../../types/api";
+import type { Language } from "../../i18n/translations";
 import { HINT_KEY, NAME_KEY, THREAD_KEY } from "../../lib/techiSession";
 
 interface Props {
@@ -92,7 +94,12 @@ function TypingDots({ label }: { label: string }) {
  * pasar a un chat en vivo con el entrevistador.
  */
 export function TechiChat({ inviteToken, candidateName, linkProblem = false }: Props) {
-  const { lang } = useI18n();
+  const { lang: appLang } = useI18n();
+  // Idioma del chat (lo que habla TECHI): arranca con el de la app y se cambia con el botón ES/EN
+  const [lang, setLang] = useState<Language>(appLang);
+  useEffect(() => {
+    setLang(appLang);
+  }, [appLang]);
   const t = useCallback(
     (key: Parameters<typeof techiText>[1], params?: Record<string, string | number>) =>
       techiText(lang, key, params),
@@ -151,6 +158,12 @@ export function TechiChat({ inviteToken, candidateName, linkProblem = false }: P
   const remaining = useMemo(() => faqs.filter((f) => !asked.includes(f.id)), [faqs, asked]);
   const visibleFaqs = remaining.slice(0, FAQ_VISIBLE);
   const moreFaqs = remaining.slice(FAQ_VISIBLE);
+
+  const toggleLang = () => {
+    const next: Language = lang === "es" ? "en" : "es";
+    setLang(next);
+    if (messagesRef.current.length > 0) push("system", techiText(next, "langChanged"));
+  };
 
   // ── Utilidades de mensajes ──
   const nextKey = () => `m${++keyCounter.current}`;
@@ -668,7 +681,8 @@ export function TechiChat({ inviteToken, candidateName, linkProblem = false }: P
       </div>
 
       {/* Entrada de texto */}
-      <div className="relative flex items-center gap-2 border-t border-zinc-800 bg-zinc-900 p-2.5">
+      <div className="border-t border-zinc-800 bg-zinc-900">
+      <div className={`relative flex items-center gap-2 px-2.5 pt-2.5 ${humanLike ? "pb-2.5" : "pb-1.5"}`}>
         <div ref={menuRef} className="relative">
           <button
             type="button"
@@ -735,6 +749,22 @@ export function TechiChat({ inviteToken, candidateName, linkProblem = false }: P
         >
           <Send size={16} />
         </button>
+      </div>
+
+      {/* Idioma de TECHI: botoncito justo debajo de los ⋯ */}
+      {!humanLike && (
+        <div className="px-2.5 pb-2">
+          <button
+            type="button"
+            onClick={toggleLang}
+            aria-label={t("langToggle")}
+            title={t("langToggle")}
+            className="flex items-center gap-0.5 rounded-md border border-cyan-500/40 bg-cyan-500/10 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-cyan-300 transition hover:border-cyan-400 hover:bg-cyan-500/25"
+          >
+            <Languages size={8} /> {lang.toUpperCase()}
+          </button>
+        </div>
+      )}
       </div>
     </div>
   );

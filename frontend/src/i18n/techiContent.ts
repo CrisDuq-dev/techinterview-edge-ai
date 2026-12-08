@@ -29,6 +29,9 @@ const STRINGS = {
       "¡Hola{name}! Soy TECHI, tu agente IA. Resuelvo dudas sobre la prueba: tiempos, reglas, seguridad y cómo te evalúan. No puedo darte respuestas de las preguntas técnicas. Elige una pregunta o escribe la tuya.",
     introLink:
       "¡Hola! Soy TECHI, tu agente IA. Veo que tu enlace no funciona (venció o ya no es válido). Puedo explicarte qué hacer, o puedes escribirle al entrevistador para que te envíe uno nuevo desde el menú ⋯.",
+    langToggle: "Cambiar idioma del chat",
+    langMenu: "Idioma del chat",
+    langChanged: "TECHI ahora responde en español.",
     faqTitle: "Preguntas frecuentes",
     faqMore: "Ver más ({n})",
     faqLess: "Ver menos",
@@ -86,6 +89,9 @@ const STRINGS = {
       "Hi{name}! I'm TECHI, your AI agent. I answer questions about the test: timing, rules, security and how you're evaluated. I can't give you answers to the technical questions. Pick a question or type your own.",
     introLink:
       "Hi! I'm TECHI, your AI agent. I can see your link isn't working (it expired or is no longer valid). I can explain what to do, or you can message the interviewer from the ⋯ menu so they send you a new one.",
+    langToggle: "Change chat language",
+    langMenu: "Chat language",
+    langChanged: "TECHI now replies in English.",
     faqTitle: "Frequently asked questions",
     faqMore: "See more ({n})",
     faqLess: "See less",
