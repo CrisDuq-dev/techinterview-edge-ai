@@ -526,20 +526,9 @@ export function TechiChat({ inviteToken, candidateName, linkProblem = false }: P
           <div className="flex items-center gap-2">
             <p className="truncate text-sm font-semibold text-zinc-50">{title}</p>
             {!humanLike && (
-              <>
-                <span className="flex items-center gap-0.5 rounded-md border border-cyan-500/40 bg-cyan-500/10 px-1.5 py-px text-[9px] font-bold tracking-wide text-cyan-300">
-                  <Cpu size={8} /> IA
-                </span>
-                <button
-                  type="button"
-                  onClick={toggleLang}
-                  aria-label={t("langToggle")}
-                  title={t("langToggle")}
-                  className="flex items-center gap-0.5 rounded-md border border-cyan-500/40 bg-cyan-500/10 px-1.5 py-px text-[9px] font-bold tracking-wide text-cyan-300 transition hover:border-cyan-400 hover:bg-cyan-500/25"
-                >
-                  <Languages size={8} /> {lang.toUpperCase()}
-                </button>
-              </>
+              <span className="flex items-center gap-0.5 rounded-md border border-cyan-500/40 bg-cyan-500/10 px-1.5 py-px text-[9px] font-bold tracking-wide text-cyan-300">
+                <Cpu size={8} /> IA
+              </span>
             )}
           </div>
           <p className="truncate text-[11px] text-zinc-400">{subtitle}</p>
@@ -693,6 +682,8 @@ export function TechiChat({ inviteToken, candidateName, linkProblem = false }: P
 
       {/* Entrada de texto */}
       <div className="relative flex items-center gap-2 border-t border-zinc-800 bg-zinc-900 p-2.5">
+        {/* Columna izquierda: ⋯ arriba y, justo debajo, el idioma de TECHI */}
+        <div className="flex flex-col items-center gap-0.5">
         <div ref={menuRef} className="relative">
           <button
             type="button"
@@ -700,7 +691,7 @@ export function TechiChat({ inviteToken, candidateName, linkProblem = false }: P
             aria-label={t("options")}
             aria-haspopup="menu"
             aria-expanded={menuOpen}
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-zinc-400 transition hover:bg-zinc-800 hover:text-zinc-100"
+            className="flex h-6 w-9 items-center justify-center rounded-lg text-zinc-400 transition hover:bg-zinc-800 hover:text-zinc-100"
           >
             <MoreHorizontal size={18} />
           </button>
@@ -733,6 +724,20 @@ export function TechiChat({ inviteToken, candidateName, linkProblem = false }: P
               )}
             </div>
           )}
+        </div>
+
+        {/* Idioma de TECHI: botoncito justo debajo de los ⋯ */}
+        {!humanLike && (
+          <button
+            type="button"
+            onClick={toggleLang}
+            aria-label={t("langToggle")}
+            title={t("langToggle")}
+            className="flex items-center gap-0.5 rounded-md border border-cyan-500/40 bg-cyan-500/10 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-cyan-300 transition hover:border-cyan-400 hover:bg-cyan-500/25"
+          >
+            <Languages size={8} /> {lang.toUpperCase()}
+          </button>
+        )}
         </div>
 
         <input
