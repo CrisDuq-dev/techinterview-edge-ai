@@ -475,7 +475,7 @@ function AppContent() {
   const hideAuthButtons = isInviteMode || (!!inviteToken && inviteLoading);
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100">
+    <div className="min-h-dvh bg-zinc-950 text-zinc-100">
       {showLanding && (
         <LandingGate
           onEnter={startReveal}
@@ -535,10 +535,12 @@ function AppContent() {
                 <button
                   type="button"
                   onClick={() => setAuthModal("login")}
-                  className="hidden items-center gap-2 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-sm font-medium text-cyan-300 transition hover:border-cyan-400 hover:bg-cyan-500/20 sm:flex"
+                  aria-label={t("authSignIn")}
+                  title={t("authSignIn")}
+                  className="flex items-center gap-2 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-sm font-medium text-cyan-300 transition hover:border-cyan-400 hover:bg-cyan-500/20"
                 >
                   <LogIn size={15} />
-                  {t("authSignIn")}
+                  <span className="hidden sm:inline">{t("authSignIn")}</span>
                 </button>
                 <button
                   type="button"

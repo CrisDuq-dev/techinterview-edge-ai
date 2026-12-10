@@ -30,6 +30,7 @@ const STRINGS = {
     introLink:
       "¡Hola! Soy TECHI, tu agente IA. Veo que tu enlace no funciona (venció o ya no es válido). Puedo explicarte qué hacer, o puedes escribirle al entrevistador para que te envíe uno nuevo desde el menú ⋯.",
     langToggle: "Cambiar idioma del chat",
+    langMenu: "Idioma del chat",
     langChanged: "TECHI ahora responde en español.",
     faqTitle: "Preguntas frecuentes",
     faqMore: "Ver más ({n})",
@@ -89,6 +90,7 @@ const STRINGS = {
     introLink:
       "Hi! I'm TECHI, your AI agent. I can see your link isn't working (it expired or is no longer valid). I can explain what to do, or you can message the interviewer from the ⋯ menu so they send you a new one.",
     langToggle: "Change chat language",
+    langMenu: "Chat language",
     langChanged: "TECHI now replies in English.",
     faqTitle: "Frequently asked questions",
     faqMore: "See more ({n})",

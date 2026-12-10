@@ -140,9 +140,9 @@ export function SecurityModal({ open, onClose }: Props) {
           <RecoveryCodeCard code={newCode} username={user.username} onDone={() => setNewCode(null)} />
         ) : (
           /* Dos columnas en desktop, apiladas en móvil */
-          <div className="grid gap-6 md:grid-cols-2 md:gap-8">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
             {/* ─── Columna izquierda: cambiar contraseña ─── */}
-            <form onSubmit={submitChange} className="space-y-4" noValidate>
+            <form onSubmit={submitChange} className="min-w-0 space-y-4" noValidate>
               <h3 className="text-sm font-medium text-zinc-300">{t("securityChangePassword")}</h3>
 
               {changed && (
@@ -199,14 +199,14 @@ export function SecurityModal({ open, onClose }: Props) {
             </form>
 
             {/* ─── Columna derecha: código de recuperación ─── */}
-            <form onSubmit={submitRegen} className="flex flex-col space-y-4" noValidate>
+            <form onSubmit={submitRegen} className="flex min-w-0 flex-col space-y-4" noValidate>
               <div className="space-y-1">
                 <h3 className="text-sm font-medium text-zinc-300">{t("securityRegenTitle")}</h3>
                 <p className="text-xs leading-relaxed text-zinc-500">{t("securityRegenBody")}</p>
               </div>
 
               {/* Tarjeta de marca: rayo + nombre del sistema */}
-              <div className="flex items-center gap-3 rounded-xl border border-cyan-500/40 bg-cyan-500/5 px-3.5 py-3">
+              <div className="flex min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-cyan-500/40 bg-cyan-500/5 px-3.5 py-3">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cyan-500/15 text-cyan-400">
                   <Zap size={18} strokeWidth={2.25} />
                 </div>

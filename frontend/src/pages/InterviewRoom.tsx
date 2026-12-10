@@ -302,16 +302,16 @@ export function InterviewRoom({
               maxLength={8000}
               className="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-4 py-3 text-sm font-mono leading-relaxed focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/40 resize-y min-h-[12rem] transition"
             />
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <span className="text-xs text-zinc-600">
                 {answer.length}/8000 · {elapsed}s · {t("characters")}
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex w-full items-center gap-2 sm:w-auto">
                 {onPostpone && (
                   <button
                     type="button"
                     onClick={onPostpone}
-                    className="flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-800/60 px-4 py-2.5 text-sm text-zinc-300 transition hover:bg-zinc-800 hover:text-zinc-100"
+                    className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-zinc-700 bg-zinc-800/60 px-4 py-2.5 text-sm text-zinc-300 transition hover:bg-zinc-800 hover:text-zinc-100 sm:flex-none"
                   >
                     <Clock size={16} /> {t("postponeLater")}
                   </button>
@@ -319,7 +319,7 @@ export function InterviewRoom({
                 <button
                   type="button"
                   onClick={() => submit(timeUp)}
-                  className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-500 text-white font-medium rounded-lg px-5 py-2.5 text-sm transition"
+                  className="flex flex-1 items-center justify-center gap-2 bg-cyan-600 hover:bg-cyan-500 text-white font-medium rounded-lg px-5 py-2.5 text-sm transition sm:flex-none"
                 >
                   <Send size={16} /> {t("submitAnswer")}
                 </button>

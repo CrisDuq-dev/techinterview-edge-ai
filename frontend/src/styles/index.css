@@ -172,3 +172,20 @@ html[data-motion="off"] *::after {
   100% { transform: scale(1.65); opacity: 0; }
 }
 .tie-ring { animation: tie-ring 2.4s ease-out infinite; }
+
+/* ── Móvil ── */
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+button, a, [role="button"], input, select, textarea {
+  touch-action: manipulation; /* sin retardo ni zoom por doble toque */
+}
+/* iOS hace zoom al enfocar un campo con letra menor a 16 px: se evita en pantallas pequeñas */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}

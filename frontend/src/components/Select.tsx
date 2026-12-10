@@ -147,7 +147,7 @@ export function Select<T extends string | number | null>({
           id={listId}
           role="listbox"
           aria-label={ariaLabel}
-          className={`tie-pop-in absolute right-0 z-30 w-max min-w-full max-w-[85vw] space-y-0.5 rounded-xl border border-zinc-700 bg-zinc-900 p-1 shadow-2xl shadow-black/60 ${
+          className={`tie-pop-in absolute right-0 z-30 w-max min-w-full max-w-[calc(100vw-2rem)] max-w-[85vw] space-y-0.5 rounded-xl border border-zinc-700 bg-zinc-900 p-1 shadow-2xl shadow-black/60 ${
             dropUp ? "bottom-full mb-1.5" : "top-full mt-1.5"
           }`}
         >

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, MessageCircle, Minus, Send } from "lucide-react";
+import { useKeyboardInset } from "../../lib/useKeyboardInset";
 import { api, ApiError } from "../../lib/api";
 import { useAuth } from "../../auth/AuthContext";
 import { useI18n } from "../../i18n/I18nContext";
@@ -30,6 +31,7 @@ export function InterviewerChatDock() {
     [lang]
   );
 
+  const keyboardInset = useKeyboardInset();
   const [threads, setThreads] = useState<InboxThread[]>([]);
   const [hidden, setHidden] = useState<Set<string>>(new Set()); // solicitudes ya respondidas
   const [openId, setOpenId] = useState<string | null>(null);
@@ -358,8 +360,12 @@ export function InterviewerChatDock() {
       {/* Panel de conversación */}
       {panelOpen && openId && (
         <div
-          className="tie-chat-in fixed bottom-5 right-5 z-40 flex h-[min(34rem,calc(100vh-6rem))] w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl border border-emerald-500/25 bg-zinc-900 shadow-2xl shadow-black/60 sm:w-[23.5rem]"
-          role="dialog"
+          className="tie-chat-in fixed right-5 z-40 flex w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl border border-emerald-500/25 bg-zinc-900 shadow-2xl shadow-black/60 sm:w-[23.5rem]"
+          style={{
+        bottom: `calc(1.25rem + ${keyboardInset}px)`,
+        height: `min(34rem, calc(100dvh - ${keyboardInset}px - 2.5rem))`,
+      }}
+      role="dialog"
           aria-label={t("chatWith", { name: currentName })}
         >
           <div className="flex items-center gap-3 border-b border-zinc-800 bg-emerald-500/[0.07] px-4 py-3">

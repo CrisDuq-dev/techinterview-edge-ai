@@ -11,6 +11,7 @@ import {
   User,
   X,
 } from "lucide-react";
+import { useKeyboardInset } from "../../lib/useKeyboardInset";
 import { api, ApiError } from "../../lib/api";
 import { useI18n } from "../../i18n/I18nContext";
 import { FAQ_VISIBLE, techiFaqs, techiText, type TechiFaq } from "../../i18n/techiContent";
@@ -106,6 +107,7 @@ export function TechiChat({ inviteToken, candidateName, linkProblem = false }: P
     [lang]
   );
 
+  const keyboardInset = useKeyboardInset();
   const [open, setOpen] = useState(false);
   const [hintSeen, setHintSeen] = useState(() => readSession(HINT_KEY) === "1");
   const [mode, setMode] = useState<Mode>("ai");
@@ -500,7 +502,11 @@ export function TechiChat({ inviteToken, candidateName, linkProblem = false }: P
 
   return (
     <div
-      className="tie-chat-in fixed bottom-5 right-5 z-40 flex h-[min(34rem,calc(100vh-6rem))] w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl border border-cyan-500/25 bg-zinc-900 shadow-2xl shadow-black/60 sm:w-[23.5rem]"
+      className="tie-chat-in fixed right-5 z-40 flex w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl border border-cyan-500/25 bg-zinc-900 shadow-2xl shadow-black/60 sm:w-[23.5rem]"
+      style={{
+        bottom: `calc(1.25rem + ${keyboardInset}px)`,
+        height: `min(34rem, calc(100dvh - ${keyboardInset}px - 2.5rem))`,
+      }}
       role="dialog"
       aria-label={t("title")}
     >
@@ -768,3 +774,4 @@ export function TechiChat({ inviteToken, candidateName, linkProblem = false }: P
     </div>
   );
 }
+
