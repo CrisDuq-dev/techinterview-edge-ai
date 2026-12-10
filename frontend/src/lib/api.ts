@@ -15,6 +15,7 @@ import type {
 } from "../types/api";
 import type { Language } from "../i18n/translations";
 import { getOwnerId } from "./owner";
+import { reportRequestFailure } from "./netStatus";
 
 const BASE = "/api/v1";
 
@@ -42,6 +43,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
       },
     });
   } catch {
+    reportRequestFailure("NETWORK_ERROR");
     throw new ApiError("NETWORK_ERROR", "Network error");
   }
 
@@ -49,10 +51,12 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   try {
     json = (await res.json()) as ApiResponse<T>;
   } catch {
+    reportRequestFailure("INTERNAL_ERROR");
     throw new ApiError("INTERNAL_ERROR", `HTTP ${res.status}`);
   }
 
   if (!json.success) {
+    if (json.error?.code === "INTERNAL_ERROR") reportRequestFailure("INTERNAL_ERROR");
     throw new ApiError(
       json.error?.code ?? "INTERNAL_ERROR",
       json.error?.message ?? `HTTP ${res.status}`

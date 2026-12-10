@@ -22,6 +22,7 @@ import { LandingGate } from "./components/LandingGate";
 import { TechiChat } from "./components/techi/TechiChat";
 import { InterviewerChatDock } from "./components/techi/InterviewerChatDock";
 import { endTechiSession } from "./lib/techiSession";
+import { NetworkStatus } from "./components/NetworkStatus";
 import { areAnimationsEnabled, useAnimationsEnabled } from "./lib/motion";
 import { TransitionOverlay, type TransitionKind } from "./components/TransitionOverlay";
 
@@ -631,6 +632,9 @@ function AppContent() {
         )}
         </div>
       </main>
+
+      {/* Indicador de conexión (bajo la barra superior, en todo el sistema) */}
+      <NetworkStatus />
 
       {/* TECHI: agente IA + chat con el entrevistador. Solo para participantes con enlace compartido */}
       {inviteToken &&

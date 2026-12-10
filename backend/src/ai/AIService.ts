@@ -503,6 +503,20 @@ Write the ideal candidate answer.`;
     throw new Error(`Unexpected AI result type: ${typeof result}`);
   }
 
+  /** Comprobación barata de que la IA responde (1 token de salida, máximo 8 s). */
+  async ping(): Promise<boolean> {
+    try {
+      const result = await Promise.race([
+        this.ai.run(MODEL, { messages: [{ role: "user", content: "ping" }], max_tokens: 1 }),
+        new Promise<never>((_, reject) => setTimeout(() => reject(new Error("timeout")), 8000)),
+      ]);
+      return result !== null && result !== undefined;
+    } catch (err) {
+      console.warn("[AIService] ping failed:", err);
+      return false;
+    }
+  }
+
   /**
    * TECHI: respuesta corta y conversacional (texto libre, sin JSON).
    * `history` son los últimos turnos de la conversación (ya recortados por el servicio).

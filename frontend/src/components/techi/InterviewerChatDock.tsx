@@ -282,7 +282,7 @@ export function InterviewerChatDock() {
     <>
       {/* Notificaciones de solicitud */}
       {requests.length > 0 && (
-        <div className="fixed right-4 top-[4.5rem] z-[55] flex w-[min(20rem,calc(100vw-2rem))] flex-col gap-3">
+        <div className="fixed right-4 top-[6.75rem] z-[55] flex w-[min(20rem,calc(100vw-2rem))] flex-col gap-3">
           {requests.map((th) => {
             const remaining = Math.max(0, REQUEST_TTL_MS - (now - sqliteMs(th.created_at)));
             const pct = Math.min(100, Math.max(0, (remaining / REQUEST_TTL_MS) * 100));
