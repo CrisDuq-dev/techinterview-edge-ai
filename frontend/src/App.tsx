@@ -8,6 +8,8 @@ import {
 } from "./lib/activeSession";
 import type { AuthUser, InterviewSession, InterviewTurn, InviteConfig } from "./types/api";
 import { AuthProvider, useAuth } from "./auth/AuthContext";
+import { IdleWarningDialog } from "./components/IdleWarningDialog";
+import { GRACE_MS, useIdleTimeout } from "./hooks/useIdleTimeout";
 import { SetupScreen } from "./pages/SetupScreen";
 import { InterviewRoom } from "./pages/InterviewRoom";
 import { ResultsDashboard } from "./pages/ResultsDashboard";
@@ -468,6 +470,14 @@ function AppContent() {
     }
   }, [auth.user, transition, t]);
 
+  // Cierre por inactividad: 5 min sin actividad → aviso con conteo de 3 min → se cierra la sesión.
+  // Se pausa durante una entrevista en curso (ya tiene su propio temporizador y antitrampa).
+  const interviewRunning = view.name === "interview" && view.session.status === "in_progress";
+  const idle = useIdleTimeout({
+    enabled: !!auth.user && !interviewRunning && !transition,
+    onLogout: signOut,
+  });
+
   // El centro de control es solo para entrevistadores
   const shown: View =
     view.name === "control" && auth.user?.role !== "interviewer" ? { name: "setup" } : view;
@@ -652,6 +662,13 @@ function AppContent() {
       {/* Panel del entrevistador: solicitudes de chat y conversaciones en vivo */}
       {auth.user?.role === "interviewer" && !showLanding && <InterviewerChatDock />}
 
+      <IdleWarningDialog
+        open={idle.showPrompt}
+        secondsLeft={idle.secondsLeft}
+        totalSeconds={Math.floor(GRACE_MS / 1000)}
+        onStay={idle.staySignedIn}
+        onSignOut={idle.signOutNow}
+      />
       <ConfirmDialog
         open={pendingExitConfirm}
         title={t("exitConfirmTitle")}
