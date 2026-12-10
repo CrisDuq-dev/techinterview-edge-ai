@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { BrandMark } from "./BrandMark";
 import { useI18n } from "../i18n/I18nContext";
+import { TermsConsentCard } from "./TermsConsentCard";
 
 const STORAGE_KEY = "tie_landing_seen_v1";
 /** Lo que dura el difuminado de salida antes de quitar la pantalla. */
@@ -49,16 +50,21 @@ interface Props {
   onDone: () => void;
   /** Candidato que llegó por enlace de invitación. */
   invite?: boolean;
+  /** true si aún no aceptó los términos vigentes: al pulsar Ingresar se muestra la tarjeta. */
+  needsConsent?: boolean;
+  /** Se llama cuando acepta los términos y la autorización de datos. */
+  onConsent?: () => void;
 }
 
 /**
  * Primera visita en el navegador: logo → nombre → frase + texto + Ingresar.
  * Al ingresar, la pantalla se disuelve con un difuminado mientras el sistema aparece detrás.
  */
-export function LandingGate({ onEnter, onDone, invite = false }: Props) {
+export function LandingGate({ onEnter, onDone, invite = false, needsConsent = false, onConsent }: Props) {
   const { t } = useI18n();
   const [phase, setPhase] = useState<"logo" | "title" | "cta">("logo");
   const [leaving, setLeaving] = useState(false);
+  const [consentOpen, setConsentOpen] = useState(false);
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
 
@@ -77,11 +83,21 @@ export function LandingGate({ onEnter, onDone, invite = false }: Props) {
     return () => window.clearTimeout(id);
   }, [leaving]);
 
-  const handleEnter = () => {
+  const proceed = () => {
     if (leaving) return;
     markLandingSeen(invite);
     setLeaving(true);
     onEnter();
+  };
+
+  const handleEnter = () => {
+    if (leaving) return;
+    // Primero los términos y la autorización de datos; luego se entra a la plataforma.
+    if (needsConsent) {
+      setConsentOpen(true);
+      return;
+    }
+    proceed();
   };
 
   return (
@@ -137,6 +153,16 @@ export function LandingGate({ onEnter, onDone, invite = false }: Props) {
           </button>
         </div>
       </div>
+
+      <TermsConsentCard
+        open={consentOpen}
+        onAccept={() => {
+          setConsentOpen(false);
+          onConsent?.();
+          proceed();
+        }}
+        onDecline={() => setConsentOpen(false)}
+      />
     </div>
   );
 }

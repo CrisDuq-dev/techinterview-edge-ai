@@ -398,8 +398,38 @@ export class InterviewService {
       return session;
     }
 
+    // Opinión automática (sin llamar a la IA: debe ser instantánea porque el candidato ya se va).
+    // Se guarda en español y se traduce a inglés al mostrarla/exportarla, igual que las demás.
+    const turns = await this.repo.listTurnsBySession(sessionId);
+    const answered = turns.filter((t) => t.answered_at !== null);
+    const scores = answered
+      .map((t) => t.turn_average_score)
+      .filter((n): n is number => typeof n === "number");
+
+    let progress: string;
+    if (answered.length === 0) {
+      progress = "No alcanzó a responder ninguna pregunta.";
+    } else {
+      progress = `Alcanzó a responder ${answered.length} de ${session.total_questions} preguntas`;
+      if (scores.length > 0) {
+        const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+        progress += ` (promedio parcial: ${avg.toFixed(1)}/10)`;
+      }
+      progress += ".";
+    }
+
+    const summary =
+      "El participante decidió salir de la prueba antes de terminarla. " +
+      "Pudo deberse a problemas del dispositivo, del navegador o de la conexión a internet (Wi-Fi), " +
+      "pero no se puede confirmar el motivo. " +
+      progress +
+      " No hay información suficiente para evaluar su desempeño; " +
+      "se recomienda contactarlo y ofrecerle una nueva oportunidad.";
+
     return this.repo.updateSession(sessionId, {
       status: "abandoned" as const,
+      executive_summary: session.executive_summary ?? summary,
+      summary_lang: "es" as const,
     });
   }
 

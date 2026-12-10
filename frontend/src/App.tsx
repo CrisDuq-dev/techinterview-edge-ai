@@ -21,6 +21,8 @@ import { ConfirmDialog } from "./components/ConfirmDialog";
 import { UserMenu } from "./components/UserMenu";
 import { useI18n } from "./i18n/I18nContext";
 import { LandingGate } from "./components/LandingGate";
+import { TermsConsentCard } from "./components/TermsConsentCard";
+import { hasValidConsent, recordConsent } from "./lib/consent";
 import { TechiChat } from "./components/techi/TechiChat";
 import { InterviewerChatDock } from "./components/techi/InterviewerChatDock";
 import { endTechiSession } from "./lib/techiSession";
@@ -103,7 +105,15 @@ function AppContent() {
   const redirectedRef = useRef(false);
   // Si había una entrevista en curso antes de recargar, se recupera automáticamente.
   const [restoring, setRestoring] = useState(() => readActiveSession() !== null);
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+
+  // Términos y condiciones + autorización de datos (Ley 1581 de 2012)
+  const [consented, setConsented] = useState(() => hasValidConsent());
+  const [termsOpen, setTermsOpen] = useState(false);
+  const acceptConsent = useCallback(() => {
+    recordConsent(lang);
+    setConsented(true);
+  }, [lang]);
 
   // ─── Modo invitación (candidato llega por enlace del entrevistador) ───
   const [inviteToken, setInviteToken] = useState<string | null>(() => readInviteToken());
@@ -234,20 +244,23 @@ function AppContent() {
         });
       } else {
         forgetActiveSession();
-        if (isInviteMode) {
-          // Participante por enlace: despedida animada → bienvenida → pantalla de práctica
-          setTransition({
-            kind: "finish-interview",
-            message: t("transitionFinishTitle"),
-            subMessage: t("transitionFinishSub"),
-          });
-          return;
-        }
+        // Primero se muestran los resultados (también a quien entró por enlace).
+        // La despedida animada solo aparece cuando sale de ver los resultados.
         setView({ name: "results", sessionId: session.id });
       }
     },
-    [view, isInviteMode, t]
+    [view]
   );
+
+  /** Participante por enlace: al salir de los resultados → despedida animada → bienvenida. */
+  const leaveInviteResults = useCallback(() => {
+    if (transition) return;
+    setTransition({
+      kind: "finish-interview",
+      message: t("transitionFinishTitle"),
+      subMessage: t("transitionFinishSub"),
+    });
+  }, [transition, t]);
 
   /** Pide confirmación antes de abandonar una entrevista en curso. */
   const requestExit = useCallback(() => {
@@ -491,6 +504,8 @@ function AppContent() {
         <LandingGate
           onEnter={startReveal}
           invite={!!inviteToken}
+          needsConsent={!consented}
+          onConsent={acceptConsent}
           onDone={() => setShowLanding(false)}
         />
       )}
@@ -634,7 +649,10 @@ function AppContent() {
         )}
 
         {!restoring && !inviteLoading && shown.name === "results" && (
-          <ResultsDashboard sessionId={shown.sessionId} onBack={goHome} />
+          <ResultsDashboard
+            sessionId={shown.sessionId}
+            onBack={isInviteMode ? leaveInviteResults : goHome}
+          />
         )}
 
         {!restoring && !inviteLoading && shown.name === "control" && (
@@ -662,6 +680,27 @@ function AppContent() {
       {/* Panel del entrevistador: solicitudes de chat y conversaciones en vivo */}
       {auth.user?.role === "interviewer" && !showLanding && <InterviewerChatDock />}
 
+      {/* Si alguien no pasó por la bienvenida y aún no aceptó, se pide antes de usar la plataforma */}
+      <TermsConsentCard
+        open={!showLanding && !consented}
+        onAccept={acceptConsent}
+        onDecline={() => undefined}
+      />
+      <TermsConsentCard
+        open={termsOpen}
+        readOnly
+        onAccept={() => undefined}
+        onDecline={() => setTermsOpen(false)}
+      />
+      {consented && !showLanding && view.name !== "interview" && (
+        <button
+          type="button"
+          onClick={() => setTermsOpen(true)}
+          className="fixed bottom-2 left-3 z-10 text-[11px] text-zinc-600 underline-offset-2 transition hover:text-cyan-400 hover:underline"
+        >
+          {lang === "es" ? "Términos y privacidad" : "Terms and privacy"}
+        </button>
+      )}
       <IdleWarningDialog
         open={idle.showPrompt}
         secondsLeft={idle.secondsLeft}

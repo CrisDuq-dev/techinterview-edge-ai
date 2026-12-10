@@ -86,11 +86,16 @@ export class SessionRepository {
     return session;
   }
 
+  /**
+   * Historial personal (práctica). Las pruebas hechas por enlace de invitación (via_invite = 1)
+   * NUNCA se listan aquí: pertenecen al entrevistador y solo él las ve en su centro de control.
+   */
   async listSessions(who: Principal): Promise<InterviewSession[]> {
     const { results } = await this.db
       .prepare(
         `SELECT * FROM interview_sessions
-         WHERE owner_id = ? OR user_id = ?
+         WHERE (owner_id = ? OR user_id = ?)
+           AND via_invite = 0
          ORDER BY created_at DESC LIMIT 100`
       )
       .bind(who.ownerId, who.userId)
@@ -174,9 +179,11 @@ export class SessionRepository {
   async deleteSession(id: string, who: Principal): Promise<void> {
     const result = await this.db
       .prepare(
-        `DELETE FROM interview_sessions WHERE id = ? AND (owner_id = ? OR user_id = ?)`
+        `DELETE FROM interview_sessions
+          WHERE id = ?
+            AND (user_id = ? OR (owner_id = ? AND via_invite = 0))`
       )
-      .bind(id, who.ownerId, who.userId)
+      .bind(id, who.userId, who.ownerId)
       .run();
     if (result.meta.changes === 0) {
       throw new NotFoundError("Session", id);

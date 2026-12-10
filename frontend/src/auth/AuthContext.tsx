@@ -10,6 +10,13 @@ import {
 import { api, type AuthWithCode, type RegisterPayload, type RecoverPayload } from "../lib/api";
 import { forgetActiveSession } from "../lib/activeSession";
 import { rotateOwnerId } from "../lib/owner";
+import {
+  anotherTabIsAlive,
+  clearTabAuth,
+  hasTabAuth,
+  listenForTabPings,
+  markTabAuth,
+} from "../lib/tabSession";
 import type { AuthUser } from "../types/api";
 
 interface AuthContextValue {
@@ -28,43 +35,65 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
+  // Esta pestaña contesta a otras pestañas nuevas que preguntan si hay una sesión viva.
+  useEffect(() => listenForTabPings(), []);
+
   // Al abrir la página: ¿ya había una sesión iniciada (cookie)?
   useEffect(() => {
     let cancelled = false;
-    api
-      .me()
-      .then(({ user }) => {
-        if (!cancelled) setUser(user);
-      })
-      .catch(() => {
+    (async () => {
+      try {
+        const { user: found } = await api.me();
+        let current = found;
+        // Hay cookie pero esta pestaña nunca inició sesión (se cerró la pestaña sin salir).
+        // Si otra pestaña sigue abierta con la sesión, se continúa; si no, se cierra la sesión
+        // y se pide usuario y contraseña otra vez.
+        if (current && !hasTabAuth()) {
+          if (await anotherTabIsAlive()) {
+            markTabAuth();
+          } else {
+            try {
+              await api.logout();
+            } catch {
+              /* aunque falle la red, se cierra en este navegador */
+            }
+            rotateOwnerId();
+            forgetActiveSession();
+            current = null;
+          }
+        }
+        if (!cancelled) setUser(current);
+      } catch {
         /* sin conexión: se muestra como invitado */
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    })();
     return () => {
       cancelled = true;
     };
   }, []);
 
-  // No logout en pagehide/unload: el navegador lo dispara también al refrescar (F5)
-  // y no se puede distinguir de forma fiable de cerrar la pestaña.
-  // La sesión se cierra solo con "Cerrar sesión" o por timeout de inactividad.
+  // No se usa pagehide/unload: el navegador lo dispara también al refrescar (F5) y no se puede
+  // distinguir de cerrar la pestaña. Por eso se usa la marca de sessionStorage (ver lib/tabSession.ts).
 
   const login = useCallback(async (username: string, password: string) => {
     const { user } = await api.login(username, password);
+    markTabAuth();
     setUser(user);
     return user;
   }, []);
 
   const register = useCallback(async (payload: RegisterPayload) => {
     const result = await api.register(payload);
+    markTabAuth();
     setUser(result.user);
     return result;
   }, []);
 
   const recover = useCallback(async (payload: RecoverPayload) => {
     const result = await api.recover(payload);
+    markTabAuth();
     setUser(result.user);
     return result;
   }, []);
@@ -78,6 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Identificador nuevo: quien use este equipo después no ve lo de la cuenta anterior.
     rotateOwnerId();
     forgetActiveSession();
+    clearTabAuth();
     setUser(null);
   }, []);
 

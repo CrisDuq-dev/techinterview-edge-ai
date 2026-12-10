@@ -2,7 +2,7 @@ import type { Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import type { Env } from "../types/env";
 import type { Principal, UserRow } from "../types/domain";
-import { AuthService, SESSION_TTL_SECONDS } from "../services/AuthService";
+import { AuthService } from "../services/AuthService";
 import { UnauthorizedError } from "../utils/errors";
 import { requireOwnerId } from "../utils/owner";
 
@@ -22,7 +22,8 @@ export function setSessionCookie(c: Ctx, token: string): void {
     secure: isHttps(c),
     sameSite: "Lax",
     path: "/",
-    maxAge: SESSION_TTL_SECONDS,
+    // Sin maxAge = cookie de sesión: el navegador la borra al cerrarse del todo.
+    // (El servidor sigue venciendo la sesión a los SESSION_TTL_SECONDS.)
   });
 }
 
