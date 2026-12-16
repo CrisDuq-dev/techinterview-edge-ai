@@ -332,7 +332,7 @@ export function SetupScreen({
   // ─── Vista normal (práctica / sin invite) ───
   return (
     <div className="min-h-full flex flex-col">
-      <main className="flex-1 max-w-5xl mx-auto w-full px-4 py-8 grid lg:grid-cols-5 gap-8">
+      <main className="flex-1 max-w-5xl mx-auto w-full px-4 pt-8 pb-28 grid lg:grid-cols-5 gap-8">
         {/* Setup form */}
         <section className="lg:col-span-3 space-y-6">
           <div>

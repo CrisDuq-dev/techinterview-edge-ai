@@ -661,8 +661,16 @@ function AppContent() {
         </div>
       </main>
 
-      {/* Indicador de conexión (bajo la barra superior, en todo el sistema) */}
-      <NetworkStatus />
+      {/* Indicador de conexión: en invite sube encima del FAB de TECHI; en el resto queda abajo a la derecha */}
+      <NetworkStatus
+        elevateForChat={
+          !!inviteToken &&
+          !showLanding &&
+          !restoring &&
+          !inviteLoading &&
+          ((isInviteMode && (shown.name === "setup" || shown.name === "interview")) || !!inviteError)
+        }
+      />
 
       {/* TECHI: agente IA + chat con el entrevistador. Solo para participantes con enlace compartido */}
       {inviteToken &&

@@ -27,22 +27,45 @@ const DOT_CLASS: Record<Tone, string> = {
 
 const fmt = (n: number | null) => (n === null ? "—" : n >= 100 ? String(Math.round(n)) : n.toFixed(1));
 
+export interface NetworkStatusProps {
+  /**
+   * Flujo de invitación (participante con TECHI visible).
+   * Sube el indicador encima del FAB de chat con transición suave.
+   * En el resto del sistema se mantiene abajo a la derecha (bottom-5).
+   */
+  elevateForChat?: boolean;
+}
+
 /**
- * Indicador pequeño de conexión, bajo la barra superior (a la derecha, bajo el botón de idioma).
- * Muestra bajada/subida, avisa cuando se cae o vuelve internet y cuando la IA deja de responder.
- * Al tocarlo se ve el detalle (latencia, IA) y se puede medir de nuevo.
+ * Indicador pequeño de conexión, abajo a la derecha.
+ * - Centro de control / práctica: bottom-5 right-5
+ * - Enlace de invitación (TECHI): se anima hacia arriba del botón de chat
+ * Muestra bajada/subida, avisa offline/IA, y al tocarlo muestra detalle.
  */
-export function NetworkStatus() {
+export function NetworkStatus({ elevateForChat = false }: NetworkStatusProps) {
   const { lang } = useI18n();
   const n = (key: NetStringKey) => netText(lang, key);
   const net = useNetSnapshot();
   const [open, setOpen] = useState(false);
   const [toast, setToast] = useState<{ id: number; text: string; tone: Tone } | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  // Arranca abajo y sube con animación solo cuando hay FAB de TECHI (invite).
+  const [lifted, setLifted] = useState(false);
 
   useEffect(() => {
     startNetMonitor();
   }, []);
+
+  useEffect(() => {
+    if (!elevateForChat) {
+      setLifted(false);
+      return;
+    }
+    // Empieza abajo y sube (animación visible al entrar al enlace de invitación)
+    setLifted(false);
+    const t = window.setTimeout(() => setLifted(true), 120);
+    return () => window.clearTimeout(t);
+  }, [elevateForChat]);
 
   // Mensaje breve cuando algo cambia (se cae/vuelve internet, la IA…)
   const eventId = net.lastEvent?.id;
@@ -78,10 +101,15 @@ export function NetworkStatus() {
   const shownTone = toast ? toast.tone : tone;
   const aiDown = net.ai === "down";
 
+  // FAB de TECHI: bottom-5 + h-14 ≈ 4.75rem → el indicador queda ~1.5rem por encima
+  const elevated = elevateForChat && lifted;
+
   return (
     <div
       ref={rootRef}
-      className="fixed right-3 top-[4rem] z-[45] flex flex-col items-end gap-1.5 sm:top-[4.5rem]"
+      className={`fixed right-5 z-[39] flex flex-col-reverse items-end gap-1.5 transition-[bottom] duration-500 ease-out ${
+        elevated ? "bottom-24" : "bottom-5"
+      }`}
     >
       <button
         type="button"

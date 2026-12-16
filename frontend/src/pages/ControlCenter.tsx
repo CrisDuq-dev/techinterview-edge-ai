@@ -519,7 +519,7 @@ export function ControlCenter({ onSecurity, onSignOut }: Props) {
     }`;
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 sm:px-6">
+    <div className="mx-auto w-full max-w-5xl space-y-6 px-4 pt-8 pb-28 sm:px-6">
       <h2 className="sr-only">{t("controlTitle")}</h2>
 
       {/* Datos del entrevistador */}

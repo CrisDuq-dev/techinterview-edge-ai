@@ -4,7 +4,7 @@
  * Si cambias el contenido de las secciones, sube CONSENT_VERSION en lib/consent.ts.
  */
 export const LEGAL_RESPONSIBLE = "Cristian Camilo Duque Franco";
-export const LEGAL_CONTACT_EMAIL = "cristian.duquefranco@proton.me";
+export const LEGAL_CONTACT_EMAIL = "cristian.duquefranco@gmail.com";
 
 export interface LegalSection {
   title: string;

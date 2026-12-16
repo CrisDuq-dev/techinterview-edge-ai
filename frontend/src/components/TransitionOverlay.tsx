@@ -41,11 +41,30 @@ export function TransitionOverlay({ kind, message, subMessage, durationMs, leavi
     kind === "leave-interview";
   const total = durationMs ?? (isBar ? 7000 : 2200);
 
+  // Solo el panel del entrevistador (entrar/salir del centro de control) tiene entrada por etapas:
+  // 1) aparece el ícono sobre el fondo transparente, 2) el fondo se oscurece poco a poco,
+  // 3) aparece el mensaje, 4) aparece la barra de carga y empieza a avanzar.
+  // Las demás transiciones (participantes y práctica) quedan exactamente como estaban.
+  const staged = kind === "enter-control" || kind === "logout-interviewer";
+  const [stage, setStage] = useState(staged ? 0 : 4);
+  useEffect(() => {
+    if (!staged) return;
+    const timers = [
+      window.setTimeout(() => setStage(1), 60),
+      window.setTimeout(() => setStage(2), 700),
+      window.setTimeout(() => setStage(3), 1450),
+      window.setTimeout(() => setStage(4), 1950),
+    ];
+    return () => timers.forEach((id) => window.clearTimeout(id));
+  }, [staged]);
+  const loadStarted = stage >= 4;
+
   const [progress, setProgress] = useState(0);
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
 
   useEffect(() => {
+    if (!loadStarted) return; // la barra empieza a avanzar cuando ya apareció
     const start = performance.now();
     let raf = 0;
     let hold = 0;
@@ -64,7 +83,7 @@ export function TransitionOverlay({ kind, message, subMessage, durationMs, leavi
       window.clearTimeout(hold);
     };
     // Solo al montar: la carga no debe reiniciarse si el padre se vuelve a pintar.
-  }, [total]);
+  }, [total, loadStarted]);
 
   const pct = Math.round(easeInOutSine(progress) * 100);
 
@@ -72,7 +91,13 @@ export function TransitionOverlay({ kind, message, subMessage, durationMs, leavi
     <div
       className={`fixed inset-0 z-[75] flex flex-col items-center justify-center px-6 transition-all duration-[900ms] ease-out ${
         isBar
-          ? `bg-zinc-950 ${leaving ? "pointer-events-none opacity-0" : "opacity-100"}`
+          ? staged
+            ? leaving
+              ? "pointer-events-none bg-zinc-950 opacity-0"
+              : stage >= 2
+                ? "bg-zinc-950 opacity-100 backdrop-blur-md"
+                : "bg-zinc-950/0 opacity-100 backdrop-blur-none"
+            : `bg-zinc-950 ${leaving ? "pointer-events-none opacity-0" : "opacity-100"}`
           : leaving
             ? "pointer-events-none bg-zinc-950/0 opacity-0 backdrop-blur-none"
             : "bg-zinc-950/70 opacity-100 backdrop-blur-md"
@@ -85,7 +110,48 @@ export function TransitionOverlay({ kind, message, subMessage, durationMs, leavi
           leaving ? "scale-105 opacity-0 blur-md" : "scale-100 opacity-100 blur-none"
         }`}
       >
-        {isBar && (
+        {staged && (
+          <div className="flex flex-col items-center">
+            <div
+              className={`transition-all duration-700 ease-out ${
+                stage >= 1 ? "scale-100 opacity-100" : "scale-75 opacity-0"
+              }`}
+            >
+              <BrandMark size="xl" spin spinSeconds={6} />
+            </div>
+            <div
+              className={`flex flex-col items-center transition-all duration-700 ease-out ${
+                stage >= 3 ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
+              }`}
+            >
+              <p className="mt-10 max-w-md text-center text-lg font-medium text-zinc-100">{message}</p>
+              {subMessage && (
+                <p className="mt-2 max-w-md text-center text-sm text-zinc-400">{subMessage}</p>
+              )}
+            </div>
+            <div
+              className={`flex flex-col items-center transition-all duration-700 ease-out ${
+                stage >= 4 ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
+              }`}
+            >
+              <div
+                className="mt-7 h-1.5 w-72 overflow-hidden rounded-full bg-zinc-800"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={pct}
+              >
+                <div
+                  className="h-full rounded-full bg-cyan-500 shadow-[0_0_12px_rgba(34,211,238,0.6)]"
+                  style={{ width: `${pct}%` }}
+                />
+              </div>
+              <span className="mt-3 text-xs tabular-nums text-zinc-500">{pct}%</span>
+            </div>
+          </div>
+        )}
+
+        {isBar && !staged && (
           <div className="tie-view-in flex flex-col items-center">
             <BrandMark size="xl" spin spinSeconds={6} />
             <p className="mt-10 max-w-md text-center text-lg font-medium text-zinc-100">{message}</p>
