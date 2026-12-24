@@ -497,7 +497,9 @@ export function ControlCenter({ onSecurity, onSignOut }: Props) {
         formatDate(s.created_at),
         tr(s.executive_summary, s.summary_lang).replace(/\n/g, " "),
       ]);
-      const escape = (v: string) => `"${v.replace(/"/g, '""')}"`;
+      // El apóstrofo evita que Excel ejecute como fórmula un texto escrito por un participante.
+      const escape = (v: string) =>
+        `"${v.replace(/^(?=[=+\-@\t\r])/, "'").replace(/"/g, '""')}"`;
       const csv = [headers, ...rows].map((row) => row.map(escape).join(",")).join("\n");
       const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);

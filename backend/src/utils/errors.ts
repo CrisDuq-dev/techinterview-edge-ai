@@ -86,7 +86,8 @@ export function toErrorResponse(err: unknown): {
   status: number;
   body: { success: false; error: { code: string; message: string } };
 } {
-  if (err instanceof AppError) {
+  // Los detalles de un fallo interno se registran, pero no se envían al navegador.
+  if (err instanceof AppError && err.status < 500) {
     return {
       status: err.status,
       body: {

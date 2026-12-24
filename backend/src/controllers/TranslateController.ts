@@ -2,6 +2,7 @@ import type { Context } from "hono";
 import { z } from "zod";
 import { TranslationService } from "../services/TranslationService";
 import type { Env } from "../types/env";
+import { requireOwnerId } from "../utils/owner";
 import { ValidationError } from "../utils/errors";
 
 const MAX_TOTAL_CHARS = 80_000;
@@ -27,7 +28,8 @@ export class TranslateController {
 
     const translations = await new TranslationService(c.env).translate(
       parsed.data.texts,
-      parsed.data.target
+      parsed.data.target,
+      requireOwnerId(c) // caché separada por navegador: nadie altera la de otro
     );
 
     return c.json({ success: true, data: { translations } });

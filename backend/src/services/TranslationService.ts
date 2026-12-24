@@ -13,8 +13,8 @@ interface Pending {
   key: string;
 }
 
-async function cacheKey(target: Language, text: string): Promise<string> {
-  const data = new TextEncoder().encode(`${target}\n${text}`);
+async function cacheKey(scope: string, target: Language, text: string): Promise<string> {
+  const data = new TextEncoder().encode(`${scope}\n${target}\n${text}`);
   const digest = await crypto.subtle.digest("SHA-256", data);
   return Array.from(new Uint8Array(digest))
     .map((b) => b.toString(16).padStart(2, "0"))
@@ -54,10 +54,10 @@ export class TranslationService {
   }
 
   /** Devuelve las traducciones en el mismo orden que `texts`. */
-  async translate(texts: string[], target: Language): Promise<string[]> {
+  async translate(texts: string[], target: Language, scope: string): Promise<string[]> {
     const unique = [...new Set(texts.filter((t) => t.trim() !== ""))];
     const keyed: Pending[] = await Promise.all(
-      unique.map(async (text) => ({ text, key: await cacheKey(target, text) }))
+      unique.map(async (text) => ({ text, key: await cacheKey(scope, target, text) }))
     );
 
     const translated = new Map<string, string>();

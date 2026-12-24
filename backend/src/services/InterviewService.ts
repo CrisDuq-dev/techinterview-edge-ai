@@ -172,14 +172,28 @@ export class InterviewService {
       expectedConcepts = [];
     }
 
+    // El tiempo lo manda el reloj del servidor, no el navegador.
+    let timeTaken = input.time_taken_seconds ?? null;
+    let late = false;
+    if (turn.started_at) {
+      const started = Date.parse(turn.started_at.replace(" ", "T") + "Z");
+      const elapsed = Math.floor((Date.now() - started) / 1000);
+      timeTaken = Math.min(3600, Math.max(timeTaken ?? 0, elapsed));
+      // Margen de 60 s para el envío automático y conexiones lentas.
+      late =
+        session.via_invite === 1 &&
+        session.time_limit_seconds !== null &&
+        elapsed > session.time_limit_seconds + 60;
+    }
+
     const evaluation = await this.ai.evaluateCandidateAnswer({
       role_track: session.role_track,
       difficulty: session.difficulty,
       question_text: turn.question_text,
       question_topic: turn.question_topic,
       expected_concepts: expectedConcepts,
-      candidate_answer: input.candidate_answer,
-      time_taken_seconds: input.time_taken_seconds ?? null,
+      candidate_answer: late ? "" : input.candidate_answer,
+      time_taken_seconds: timeTaken,
       time_limit_seconds: session.time_limit_seconds,
       language: input.language,
     });
@@ -190,9 +204,9 @@ export class InterviewService {
         evaluation.score_edge_cases) /
       3;
 
-    const evaluatedTurn = await this.repo.updateTurn(turn.id, {
+    const changes = {
       candidate_answer: input.candidate_answer,
-      time_taken_seconds: input.time_taken_seconds ?? null,
+      time_taken_seconds: timeTaken,
       score_technical_accuracy: evaluation.score_technical_accuracy,
       score_depth_clarity: evaluation.score_depth_clarity,
       score_edge_cases: evaluation.score_edge_cases,
@@ -201,67 +215,51 @@ export class InterviewService {
       feedback_gaps: evaluation.feedback_gaps,
       ideal_reference_answer: evaluation.ideal_reference_answer,
       feedback_lang: input.language,
-    });
+    };
 
-    const isLastQuestion = session.current_question_index >= session.total_questions;
+    // Primero todo lo que depende de la IA y después se guarda: si la IA falla,
+    // la pregunta sigue sin responder y se puede reintentar.
+    const turns = (await this.repo.listTurnsBySession(session.id)).map((t) =>
+      t.id === turn.id ? { ...t, ...changes, answered_at: new Date().toISOString() } : t
+    );
 
-    if (isLastQuestion) {
-      const allTurns = await this.repo.listTurnsBySession(session.id);
-      const answered = allTurns.filter((t) => t.turn_average_score !== null);
-      const overall =
-        answered.length > 0
-          ? answered.reduce((s, t) => s + (t.turn_average_score ?? 0), 0) /
-            answered.length
-          : 0;
+    if (session.current_question_index >= session.total_questions) {
+      const scored = turns.filter((t) => t.turn_average_score !== null);
+      const overall = scored.length
+        ? scored.reduce((s, t) => s + (t.turn_average_score ?? 0), 0) / scored.length
+        : 0;
       const overallRounded = Math.round(overall * 100) / 100;
-
       const summary = await this.ai.generateSessionSummary({
         role_track: session.role_track,
         difficulty: session.difficulty,
         candidate_name: session.candidate_name,
-        turns: allTurns,
+        turns,
         overall_score: overallRounded,
         language: input.language,
       });
-
-      const updatedSession = await this.repo.updateSession(session.id, {
+      const evaluatedTurn = await this.repo.updateTurn(turn.id, changes);
+      const updated = await this.repo.updateSession(session.id, {
         status: "completed",
         overall_score: overallRounded,
         executive_summary: summary,
         summary_lang: input.language,
       });
-
-      return {
-        evaluated_turn: evaluatedTurn,
-        next_turn: null,
-        session: updatedSession,
-      };
+      return { evaluated_turn: evaluatedTurn, next_turn: null, session: updated };
     }
 
-    // Generate next question
-    const previousTurns = await this.repo.listTurnsBySession(session.id);
     const nextNumber = session.current_question_index + 1;
-
-    const avoidNext = await this.buildAvoidList(
-      session.role_track,
-      session.difficulty,
-      session.id
-    );
+    const avoid = await this.buildAvoidList(session.role_track, session.difficulty, session.id);
     const generated = await this.ai.generateNextQuestion({
       role_track: session.role_track,
       difficulty: session.difficulty,
       turn_number: nextNumber,
       total_questions: session.total_questions,
-      previous_turns: previousTurns.map((t) => ({
-        question_topic: t.question_topic,
-        turn_average_score: t.turn_average_score,
-        feedback_gaps: t.feedback_gaps,
-      })),
+      previous_turns: turns,
       language: input.language,
-      avoid_topics: avoidNext.avoid_topics,
-      avoid_question_snippets: avoidNext.avoid_question_snippets,
+      ...avoid,
     });
 
+    const evaluatedTurn = await this.repo.updateTurn(turn.id, changes);
     const nextTurn = await this.repo.createTurn({
       id: generateUuid(),
       session_id: session.id,
@@ -271,16 +269,10 @@ export class InterviewService {
       question_lang: input.language,
       expected_concepts_json: JSON.stringify(generated.expected_concepts),
     });
-
-    const updatedSession = await this.repo.updateSession(session.id, {
+    const updated = await this.repo.updateSession(session.id, {
       current_question_index: nextNumber,
     });
-
-    return {
-      evaluated_turn: evaluatedTurn,
-      next_turn: nextTurn,
-      session: updatedSession,
-    };
+    return { evaluated_turn: evaluatedTurn, next_turn: nextTurn, session: updated };
   }
 
   /**

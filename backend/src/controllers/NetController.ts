@@ -35,6 +35,9 @@ export class NetController {
 
   /** Subida: recibe el cuerpo y responde cuántos bytes llegaron. */
   async up(c: Ctx) {
+    if (Number(c.req.header("Content-Length") ?? 0) > MAX_BYTES) {
+      throw new ValidationError("Payload too large");
+    }
     const body = await c.req.arrayBuffer();
     if (body.byteLength > MAX_BYTES) throw new ValidationError("Payload too large");
     return c.json({ success: true, data: { bytes: body.byteLength } }, 200, NO_CACHE);

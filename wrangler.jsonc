@@ -21,7 +21,8 @@
     "binding": "AI"
   },
   "vars": {
-    "ENVIRONMENT": "production"
+    "ENVIRONMENT": "production",
+    "AI_DAILY_LIMIT": "2000"
   },
   "observability": {
     "enabled": true

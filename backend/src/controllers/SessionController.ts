@@ -5,6 +5,9 @@ import type { Env } from "../types/env";
 import { ValidationError } from "../utils/errors";
 import { getPrincipal, requireUser } from "../middleware/auth";
 
+/** Los conceptos esperados son la clave de evaluación: nunca salen del servidor. */
+const hide = <T extends object>(t: T): T => ({ ...t, expected_concepts_json: "[]" });
+
 const LanguageSchema = z.enum(["es", "en"]).optional().default("es");
 
 const CreateSessionSchema = z.object({
@@ -63,7 +66,7 @@ export class SessionController {
       invite_token: parsed.data.invite_token,
     });
 
-    return c.json({ success: true, data: result }, 201);
+    return c.json({ success: true, data: { ...result, current_turn: hide(result.current_turn) } }, 201);
   }
 
   async answer(c: Context<{ Bindings: Env }>) {
@@ -91,7 +94,14 @@ export class SessionController {
       language: parsed.data.language,
     });
 
-    return c.json({ success: true, data: result });
+    return c.json({
+      success: true,
+      data: {
+        ...result,
+        evaluated_turn: hide(result.evaluated_turn),
+        next_turn: result.next_turn && hide(result.next_turn),
+      },
+    });
   }
 
   async list(c: Context<{ Bindings: Env }>) {
@@ -118,7 +128,7 @@ export class SessionController {
       sessionId,
       await getPrincipal(c)
     );
-    return c.json({ success: true, data: result });
+    return c.json({ success: true, data: { ...result, turns: result.turns.map(hide) } });
   }
 
   async remove(c: Context<{ Bindings: Env }>) {

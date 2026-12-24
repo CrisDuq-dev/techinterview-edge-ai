@@ -126,3 +126,8 @@ export const chatSendRateLimit = rateLimit([
   { scope: "chat-send-owner", windowSeconds: 60, limit: 30, subject: byOwner },
   { scope: "chat-send-ip", windowSeconds: 60, limit: 90, subject: byIp },
 ]);
+
+/** Comprobación de la IA (endpoint público). */
+export const netAiRateLimit = rateLimit([
+  { scope: "net-ai-ip", windowSeconds: TEN_MINUTES, limit: 30, subject: byIp },
+]);

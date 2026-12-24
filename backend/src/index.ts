@@ -34,7 +34,8 @@ app.use(
         .split(",")
         .map((o: string) => o.trim())
         .filter(Boolean);
-      return [...DEV_ORIGINS, ...extra].includes(origin) ? origin : null;
+      const isLocal = ["localhost", "127.0.0.1"].includes(new URL(c.req.url).hostname);
+      return [...(isLocal ? DEV_ORIGINS : []), ...extra].includes(origin) ? origin : null;
     },
     allowMethods: ["GET", "POST", "DELETE", "OPTIONS"],
     allowHeaders: ["Content-Type", "X-Owner-Id"],

@@ -8,7 +8,7 @@ import type {
   Language,
   Principal,
 } from "../types/domain";
-import { NotFoundError } from "../utils/errors";
+import { ConflictError, NotFoundError } from "../utils/errors";
 
 /**
  * Data-access layer for interview_sessions and interview_turns.
@@ -300,7 +300,7 @@ export class SessionRepository {
           ideal_reference_answer = ?,
           feedback_lang = ?,
           answered_at = datetime('now')
-         WHERE id = ?
+         WHERE id = ? AND answered_at IS NULL
          RETURNING *`
       )
       .bind(
@@ -319,7 +319,7 @@ export class SessionRepository {
       .first<InterviewTurn>();
 
     if (!result) {
-      throw new NotFoundError("Turn", id);
+      throw new ConflictError("This turn has already been answered");
     }
     return result;
   }
