@@ -668,7 +668,7 @@ function AppContent() {
           !showLanding &&
           !restoring &&
           !inviteLoading &&
-          ((isInviteMode && (shown.name === "setup" || shown.name === "interview")) || !!inviteError)
+          ((isInviteMode && shown.name === "setup") || !!inviteError)
         }
       />
 
@@ -677,7 +677,7 @@ function AppContent() {
         !showLanding &&
         !restoring &&
         !inviteLoading &&
-        ((isInviteMode && (shown.name === "setup" || shown.name === "interview")) || !!inviteError) && (
+        ((isInviteMode && shown.name === "setup") || !!inviteError) && (
         <TechiChat
           key={chatEpoch}
           inviteToken={inviteToken}
